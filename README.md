@@ -1,7 +1,7 @@
 # aidd-ticketing-poc
 
 > **ガイドブックを、`git clone` できる形に。**
-> デジタル庁「AI駆動開発実践ガイドブック」(DS-930)を、Claude Code・GitHub・Codex の3つの技術で、設定値まで具体化したリファレンス実装である。
+> デジタル庁「AI駆動開発実践ガイドブック」(DS-930)の理解と実践を兼ねて、Claude Code・GitHub・Codex の構成・設定を具体化しつつ、PoC の開発を進めている。
 
 ## DS-930 と、このリポジトリ
 
