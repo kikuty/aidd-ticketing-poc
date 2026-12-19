@@ -85,6 +85,19 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 
 > **注記**:題材のシステムは、プロセスと設定の検証を分かりやすく示すことを優先し、最低限の機能に絞っている。在庫管理、データの永続化、決済、認証、管理画面は扱わない。
 
+## 進捗
+
+DS-930 の工程に沿って進めている(2026年12月時点)。
+
+| 工程 | 状況 | 主な成果物 |
+|---|---|---|
+| 企画 | ✅ 完了 | [企画書](docs/planning/planning.md) |
+| 開発環境の構築 | ✅ 完了 | 設定ファイル一式、[設定ガイド](#設定ガイド) |
+| 要件定義 | ⏳ 次の工程 | 要求一覧、受入基準 |
+| 設計 | ⬜ 未着手 | 設計書、ADR |
+| Issue 分解 | ⬜ 未着手 | Issue |
+| 実装・テスト | ⬜ 未着手 | アプリケーション、テスト |
+
 ## 設定ガイド
 
 3つの技術を何のために、どの値で、どの順に設定したかを解説する。
@@ -102,6 +115,17 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 | [CLAUDE.md](CLAUDE.md) | Claude Code 固有の指示(AGENTS.md を読み込む) |
 | [.claude/settings.json](.claude/settings.json) | Claude Code の権限ルール、サンドボックス、フックの登録 |
 | [.github/workflows/](.github/workflows/) | CI(lint・テスト・E2E)、依存関係レビュー、SBOM の生成 |
+
+## English summary
+
+This repository is an attempt to move the Digital Agency of Japan's *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) from "reading" to "running."
+It turns the guidebook's principles into concrete, working settings for three tools, each with a distinct role: **Claude Code** (implementation), **GitHub** (source of truth and CI/CD), and **OpenAI Codex** (independent review). On top of this environment, a minimal ticketing system is being developed as a proof of concept.
+
+- **Guardrails, not just instructions**: in addition to AGENTS.md, permission rules, a sandbox, hooks, rulesets, and required checks enforce what the AI must not do.
+- **Faithful to DS-930**: the guidebook's sample settings and templates are included verbatim, with every change and its rationale documented.
+- **Verified in practice**: the settings are applied to this repository itself, and items confirmed to work are marked 【実機】.
+
+The setup guides are written in Japanese: [Claude Code](docs/settings/claude-code-settings.md) and [GitHub & Codex](docs/settings/github-codex-settings.md).
 
 ## ライセンス
 
