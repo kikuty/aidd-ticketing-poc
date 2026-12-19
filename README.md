@@ -1,5 +1,7 @@
 # aidd-ticketing-poc
 
+[![CI](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/kikuty/aidd-ticketing-poc)](https://github.com/kikuty/aidd-ticketing-poc/commits/main) [![Based on DS-930](https://img.shields.io/badge/based%20on-DS--930-0b3d91)](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](docs/LICENSE.md)
+
 **本リポジトリは、デジタル庁「AI駆動開発実践ガイドブック」(DS-930)を「読む」から「動かす」へ進める試みである。**
 Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の3つの技術で、DS-930 の考え方を設定値まで具体化し、その環境の上で、DS-930 を踏まえた [PoC](docs/planning/planning.md) の開発を実際に進めている。
 
@@ -100,6 +102,12 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 | [CLAUDE.md](CLAUDE.md) | Claude Code 固有の指示(AGENTS.md を読み込む) |
 | [.claude/settings.json](.claude/settings.json) | Claude Code の権限ルール、サンドボックス、フックの登録 |
 | [.github/workflows/](.github/workflows/) | CI(lint・テスト・E2E)、依存関係レビュー、SBOM の生成 |
+
+## ライセンス
+
+- 設定ファイル、ワークフロー、コード:[MIT License](LICENSE)
+- docs/ 配下の文書:[CC BY 4.0](docs/LICENSE.md)
+- 脆弱性の報告:[セキュリティポリシー](SECURITY.md)
 
 ## 出典
 
