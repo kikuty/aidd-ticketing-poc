@@ -1,7 +1,7 @@
 # aidd-ticketing-poc
 
-> **ガイドブックを、`git clone` できる形に。**
-> デジタル庁「AI駆動開発実践ガイドブック」(DS-930)の理解と実践を兼ねて、Claude Code・GitHub・Codex の構成・設定を具体化しつつ、PoC の開発を進めている。
+**本リポジトリは、デジタル庁「AI駆動開発実践ガイドブック」(DS-930)を「読む」から「動かす」へ進める試みである。**
+Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の3つの技術で、DS-930 の考え方を設定値まで具体化し、その環境の上で、DS-930 を踏まえた PoC の開発を実際に進めている。
 
 <img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-%E5%AE%9F%E8%A3%85-D97757?style=for-the-badge&logo=claude&logoColor=white"> <img alt="GitHub" src="https://img.shields.io/badge/GitHub-%E6%AD%A3%E6%9C%AC%E3%81%AE%E4%BF%9D%E5%AD%98%E3%83%BBCI/CD-181717?style=for-the-badge&logo=github&logoColor=white"> <img alt="OpenAI Codex" src="https://img.shields.io/badge/OpenAI_Codex-%E7%8B%AC%E7%AB%8B%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC-412991?style=for-the-badge">
 
