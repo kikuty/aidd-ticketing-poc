@@ -1,7 +1,7 @@
 # aidd-ticketing-poc
 
 **本リポジトリは、デジタル庁「AI駆動開発実践ガイドブック」(DS-930)を「読む」から「動かす」へ進める試みである。**
-Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の3つの技術で、DS-930 の考え方を設定値まで具体化し、その環境の上で、DS-930 を踏まえた PoC の開発を実際に進めている。
+Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の3つの技術で、DS-930 の考え方を設定値まで具体化し、その環境の上で、DS-930 を踏まえた [PoC](docs/planning/planning.md) の開発を実際に進めている。
 
 ## DS-930 と、このリポジトリ
 
@@ -26,10 +26,11 @@ flowchart TB
     subgraph CC["Claude Code ─ 実装"]
         direction LR
         Ins["📄 指示<br/>AGENTS.md・CLAUDE.md"]
-        Skill["🧩 スキル<br/>工程別の手順(作成予定)"]
+        Skill["🧩 スキル<br/>工程別の手順"]
         Perm["🔒 権限ルール・サンドボックス<br/>操作を許可・確認・拒否"]
         Hook["🪝 フック<br/>危険なコマンドを実行前に遮断"]
-        Ins ~~~ Skill ~~~ Perm ~~~ Hook
+        Ship["📤 push・<br/>プルリクエストの作成"]
+        Ins ~~~ Skill ~~~ Perm ~~~ Hook ~~~ Ship
     end
 
     subgraph GH["GitHub ─ 正本の保存・CI/CD"]
@@ -43,14 +44,14 @@ flowchart TB
     CX["OpenAI Codex ─ 独立レビュー<br/>Code Review Rules に基づく"]
 
     Dev -- "指示・承認" --> CC
-    CC -- "作業ブランチの push・<br/>プルリクエストの作成" --> GH
+    CC --> GH
     GH <-. "自動レビュー・指摘" .-> CX
 
     classDef ai fill:#eef2ff,stroke:#6366f1,stroke-width:1.5px,color:#1e1b4b,rx:10,ry:10
     classDef gh fill:#ecfdf5,stroke:#10b981,stroke-width:1.5px,color:#064e3b,rx:10,ry:10
     classDef rv fill:#fff7ed,stroke:#f97316,stroke-width:1.5px,color:#7c2d12,rx:10,ry:10
     classDef person fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
-    class Ins,Skill,Perm,Hook ai
+    class Ins,Skill,Perm,Hook,Ship ai
     class PR,Chk,Main gh
     class CX rv
     class Dev person
@@ -60,13 +61,14 @@ flowchart TB
 
 AI が担うのは、作業ブランチへの push とプルリクエストの作成までである。main への反映は、必須チェックの合格と人の判断を経た場合に限る。
 
-| 仕組み | 役割 |
-|---|---|
-| 指示(AGENTS.md・CLAUDE.md) | 規約、コマンド、禁止事項、作業を止める条件を AI に伝える。ただし強制力はない |
-| スキル | 要件定義、設計等の工程ごとの手順を定め、人が呼び出して使う(作成予定) |
-| 権限ルール・サンドボックス | AI が行う操作を、許可・都度確認・拒否に分ける(例:認証情報の読取りと force push は拒否、git push は都度確認)。サンドボックスは、コマンドが読める場所と通信先を OS の機能で制限する |
-| フック | コマンドの実行直前に自動で動くスクリプト。本番環境への接続を含むコマンドを検出して止める |
-| ルールセット・必須チェック | main への直接 push を禁止し、CI の合格と会話の解決をマージの条件にする |
+| 仕組み | 役割 | 設定ガイド |
+|---|---|---|
+| 指示(AGENTS.md・CLAUDE.md) | 規約、コマンド、禁止事項、作業を止める条件を AI に伝える。ただし強制力はない | [Claude Code の設定](docs/settings/claude-code-settings.md) 4章 |
+| スキル | 要件定義、設計等の工程ごとの手順を定め、人が呼び出して使う | [Claude Code の設定](docs/settings/claude-code-settings.md) 5章 |
+| 権限ルール・サンドボックス | AI が行う操作を、許可・都度確認・拒否に分ける(例:認証情報の読取りと force push は拒否、git push は都度確認)。サンドボックスは、コマンドが読める場所と通信先を OS の機能で制限する | [Claude Code の設定](docs/settings/claude-code-settings.md) 2〜3章 |
+| フック | コマンドの実行直前に自動で動くスクリプト。本番環境への接続を含むコマンドを検出して止める | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.3 |
+| ルールセット・必須チェック | main への直接 push を禁止し、CI の合格と会話の解決をマージの条件にする | [GitHub・Codex の設定](docs/settings/github-codex-settings.md) 2章、4章 |
+| 独立レビュー(Codex) | 実装とは別の AI が、AGENTS.md の Code Review Rules に基づいてプルリクエストをレビューする | [GitHub・Codex の設定](docs/settings/github-codex-settings.md) 3章、5章 |
 
 ## 本 PoC について
 
@@ -101,4 +103,4 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 
 ## 出典
 
-本リポジトリは、DS-930 を参考に個人が作成した検証用のリポジトリであり、記載内容はデジタル庁の見解を示すものではない。文書の一部は、「AI駆動開発実践ガイドブック(DS-930)」(デジタル庁)(https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79)を加工して作成した(公共データ利用規約(第1.0版)に基づく)。Claude、GitHub、OpenAI Codex の名称は、各社の商標である。
+本リポジトリは、DS-930 を参考に個人が作成した検証用のリポジトリである。文書の一部は、「AI駆動開発実践ガイドブック(DS-930)」(デジタル庁)(https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79)を加工して作成した(公共データ利用規約(第1.0版)に基づく)。
