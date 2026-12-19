@@ -3,7 +3,7 @@ message: "このリポジトリを引用する場合は、次の情報を用い�
 title: "aidd-ticketing-poc: デジタル庁「AI駆動開発実践ガイドブック」(DS-930)に基づく Claude Code・GitHub・Codex の構成と設定の実践例"
 type: software
 authors:
-  - family-names: Kikuchi
+  - family-names: KIKUCHI
     given-names: Yoshinao
 repository-code: "https://github.com/kikuty/aidd-ticketing-poc"
 abstract: >-
