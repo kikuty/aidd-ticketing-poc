@@ -238,7 +238,7 @@ Codex は、リポジトリの AGENTS.md の「Code Review Rules」節をレビ�
 本章は、上から順に行う。順序の理由は次のとおり。
 
 - ブランチ保護(4.2)は、既定ブランチができた直後に設定し、直接 push できる期間を最小にする。
-- 必須チェックは、画面の候補に表示される実行済みのチェックから選ぶのが確実であるため、ブランチ保護は必須チェックを除くルール(4.2)と、ワークフローを一度実行した後の必須チェック(4.8)の2段階で設定する。
+- 必須チェックは、画面の候補に表示される実行済みのチェックから選ぶのが確実であるため、ブランチ保護は必須チェックを除くルール(4.2)と、ワークフローを一度実行した後の必須チェック(4.8)の2段階で設定する。Require code scanning results も、CodeQL を有効にする(4.7)前に設定すると、ツールが未設定であるためにマージが止まり、4.6 のプルリクエストをマージできなくなる。このため 4.8 で追加する。
 - Actions の権限(4.5)は、ワークフローの追加(4.6)より前に絞り、最初の実行から最小権限で動かす。
 - CodeQL の Default setup(GitHub が解析の設定を自動で決める方式。4.7)は、ワークフロー(GitHub Actions)も解析対象となるため、4.6 の後であれば有効にできる【実機】。TypeScript は、コードが入った時点で解析対象に加わる(推測)。
 
@@ -263,9 +263,9 @@ README のみの初回コミットは既定ブランチに直接作成される�
 | Enforcement status | Active |
 | Bypass list | 空(管理者も含め例外を設けない) |
 | Target branches | Include default branch |
-| Rules | 本書 2.2 の表のとおり(Require status checks to pass を除く) |
+| Rules | 本書 2.2 の表のとおり(Require status checks to pass と Require code scanning results を除く) |
 
-この段階では Require status checks to pass を設定しない(4.8 で追加する)。
+この段階では Require status checks to pass と Require code scanning results を設定しない(いずれも 4.8 で追加する)。
 
 ### 4.3 リポジトリの一般設定(Settings > General)
 
