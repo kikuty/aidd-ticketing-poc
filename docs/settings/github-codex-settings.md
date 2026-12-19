@@ -105,7 +105,7 @@ DS-930 2.3.6 ①(転記)
 | Require approval of the most recent reviewable push | 最後に push した人以外による承認を求める | 有効 | 無効【実機】 | 本 PoC で追加 |
 | Require conversation resolution before merging | レビューのコメントのスレッドがすべて解決済みであることを求める | 有効 | 有効【実機】 | 本 PoC で追加 |
 | Require status checks to pass | 指定した CI のチェックの合格を求める | 有効(本書 2.4 の必須チェック) | 有効【実機】 | 自動チェックの合格 |
-| Require code scanning results | 指定したコードスキャンの結果に、しきい値以上の警告がないことを求める | 有効(CodeQL) | 本書 4.8 | 自動チェックの合格 |
+| Require code scanning results | 指定したコードスキャンの結果に、しきい値以上の警告がないことを求める | 有効(CodeQL) | 有効【実機】 | 自動チェックの合格 |
 
 作成者は自分のプルリクエストを承認できないため、承認者を確保できない検証用のリポジトリでは、Required approvals を0とし、Require approval of the most recent reviewable push を無効とする必要がある。本 PoC はこの設定とした。この場合は、Codex のレビューと必須チェックを通過したうえでマージし、他者のレビューを経ていないことをプルリクエストに記録する。
 
@@ -478,7 +478,7 @@ updates:
 | Require status checks to pass | 有効 |
 | Require branches to be up to date before merging | 有効 |
 | 必須とするチェック | lint-test、e2e、dependency-review【実機】 |
-| Require code scanning results | 有効。Add tool で CodeQL を追加し、しきい値は Alerts を Errors、Security alerts を High or higher とする(重大度の高い警告が残る場合にマージを止める) |
+| Require code scanning results | 有効。Add tool で CodeQL を追加し、しきい値は Alerts を Errors、Security alerts を High or higher とする(重大度の高い警告が残る場合にマージを止める)【実機】 |
 
 CodeQL は、必須チェック(Require status checks to pass)ではなく Require code scanning results で指定する。CodeQL のチェック名は解析する言語ごとに作られ(例:Analyze (actions))、言語が増えると変わるためである。Codex のレビューは必須チェックに含めない(本書 3.1)。
 
@@ -574,7 +574,7 @@ DS-930 2.4「A. プロジェクト開始前チェックリスト」の「③ リ
 | 一般設定、セキュリティ機能、Actions の設定 | 適用済み【実機】 |
 | 設定ファイル一式 | 適用済み(プルリクエスト #2)【実機】 |
 | CodeQL | 適用済み(Default setup、解析対象は GitHub Actions)【実機】 |
-| ルールセット(第2段階) | 必須チェック3件は適用済み【実機】。Require code scanning results は未適用 |
+| ルールセット(第2段階) | 必須チェック3件と Require code scanning results(CodeQL)を適用済み【実機】 |
 | Codex のレビュー | 自動レビューを有効化【実機】。自動起動の動作は次のプルリクエストで確認する |
 
 ## 8. 参考資料
