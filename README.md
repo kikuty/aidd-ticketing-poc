@@ -3,7 +3,6 @@
 **本リポジトリは、デジタル庁「AI駆動開発実践ガイドブック」(DS-930)を「読む」から「動かす」へ進める試みである。**
 Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の3つの技術で、DS-930 の考え方を設定値まで具体化し、その環境の上で、DS-930 を踏まえた PoC の開発を実際に進めている。
 
-<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-%E5%AE%9F%E8%A3%85-D97757?style=for-the-badge&logo=claude&logoColor=white"> <img alt="GitHub" src="https://img.shields.io/badge/GitHub-%E6%AD%A3%E6%9C%AC%E3%81%AE%E4%BF%9D%E5%AD%98%E3%83%BBCI/CD-181717?style=for-the-badge&logo=github&logoColor=white"> <img alt="OpenAI Codex" src="https://img.shields.io/badge/OpenAI_Codex-%E7%8B%AC%E7%AB%8B%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC-412991?style=for-the-badge">
 
 ## DS-930 と、このリポジトリ
 
@@ -103,4 +102,4 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 
 ## 出典
 
-本リポジトリは、DS-930 を参考に個人が作成した検証用のリポジトリであり、記載内容はデジタル庁の見解を示すものではない。文書の一部は、「AI駆動開発実践ガイドブック(DS-930)」(デジタル庁)(https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79)を加工して作成した(公共データ利用規約(第1.0版)に基づく)。Claude、GitHub、OpenAI Codex の名称・ロゴは、各社の商標である。
+本リポジトリは、DS-930 を参考に個人が作成した検証用のリポジトリであり、記載内容はデジタル庁の見解を示すものではない。文書の一部は、「AI駆動開発実践ガイドブック(DS-930)」(デジタル庁)(https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79)を加工して作成した(公共データ利用規約(第1.0版)に基づく)。Claude、GitHub、OpenAI Codex の名称は、各社の商標である。
