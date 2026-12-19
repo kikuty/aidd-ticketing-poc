@@ -36,7 +36,7 @@ flowchart TB
     subgraph GH["GitHub ─ 正本の保存・CI/CD"]
         direction LR
         PR["🔀 プルリクエスト"]
-        Chk["✅ 必須チェック<br/>lint・型検査・テスト・E2E<br/>依存関係・CodeQL"]
+        Chk["✅ マージ前のチェック<br/>lint・型検査・テスト・E2E<br/>依存関係・CodeQL"]
         Main[("🌿 main")]
         PR --> Chk -- "🛡️ ルールセット<br/>人がマージ" --> Main
     end
@@ -45,7 +45,7 @@ flowchart TB
 
     Dev -- "指示・承認" --> CC
     CC --> GH
-    GH <-. "自動レビュー・指摘" .-> CX
+    GH <-. "レビュー・指摘" .-> CX
 
     classDef ai fill:#eef2ff,stroke:#6366f1,stroke-width:1.5px,color:#1e1b4b,rx:10,ry:10
     classDef gh fill:#ecfdf5,stroke:#10b981,stroke-width:1.5px,color:#064e3b,rx:10,ry:10
@@ -67,7 +67,7 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 | スキル | 要件定義、設計等の工程ごとの手順を定め、人が呼び出して使う | [Claude Code の設定](docs/settings/claude-code-settings.md) 5章 |
 | 権限ルール・サンドボックス | AI が行う操作を、許可・都度確認・拒否に分ける(例:認証情報の読取りと force push は拒否、git push は都度確認)。サンドボックスは、コマンドが読める場所と通信先を OS の機能で制限する | [Claude Code の設定](docs/settings/claude-code-settings.md) 2〜3章 |
 | フック | コマンドの実行直前に自動で動くスクリプト。本番環境への接続を含むコマンドを検出して止める | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.3 |
-| ルールセット・必須チェック | main への直接 push を禁止し、CI の合格と会話の解決をマージの条件にする | [GitHub・Codex の設定](docs/settings/github-codex-settings.md) 2章、4章 |
+| ルールセット・必須チェック | main への直接 push を禁止し、CI と CodeQL の合格、レビューコメントの解決をマージの条件にする | [GitHub・Codex の設定](docs/settings/github-codex-settings.md) 2章、4章 |
 | 独立レビュー(Codex) | 実装とは別の AI が、AGENTS.md の Code Review Rules に基づいてプルリクエストをレビューする | [GitHub・Codex の設定](docs/settings/github-codex-settings.md) 3章、5章 |
 
 ## 本 PoC について
@@ -78,10 +78,10 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 |---|---|
 | 題材 | 架空のチケット発券システム。公演・券種・枚数(1〜4枚)を選び、確認画面を経て購入を確定する SPA(Single Page Application:1つの HTML ページ上で、画面の切替えをブラウザ内の JavaScript で行う Web アプリケーション)。販売・確認・完了の3画面からなる |
 | 進め方 | PoC であっても上流工程を省略せず、企画、要件定義、設計、Issue 分解、実装の順に進める。各工程の成果物はプルリクエストで提出し、Codex の独立レビューと人の確認を経て受け入れる |
-| 技術スタック | TypeScript、React、Vite、Vitest、Playwright、GitHub Actions、CodeQL |
+| 技術スタック(予定) | TypeScript、React、Vite、Vitest、Playwright、GitHub Actions、CodeQL |
 | 主な検証観点 | ブランチ保護による直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限設定による禁止事項の強制、要求から実装・テストまでの追跡 |
 
-> **注記**:題材のシステムは、プロセスと設定の検証を分かりやすく示すことを優先し、最低限の機能に絞っている。在庫管理、決済、認証、データの永続化等は扱わない。
+> **注記**:題材のシステムは、プロセスと設定の検証を分かりやすく示すことを優先し、最低限の機能に絞っている。在庫管理、データの永続化、決済、認証、管理画面は扱わない。
 
 ## 設定ガイド
 
