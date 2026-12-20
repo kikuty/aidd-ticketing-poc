@@ -22,6 +22,8 @@ export interface SnapshotTable {
     { name: string; tableFrom: string; tableTo: string; columnsFrom: string[]; columnsTo: string[]; onDelete?: string; onUpdate?: string }
   >;
   checkConstraints: Record<string, { name: string; value: string }>;
+  compositePrimaryKeys?: Record<string, { name: string; columns: string[] }>;
+  uniqueConstraints?: Record<string, { name: string; columns: string[] }>;
 }
 export interface Snapshot {
   tables: Record<string, SnapshotTable>;
@@ -55,6 +57,15 @@ const readableCheck = (table: string, value: string) => value.replaceAll(`"${tab
 const foreignKeyOf = (table: SnapshotTable, column: string) =>
   Object.values(table.foreignKeys).find((fk) => fk.columnsFrom.length === 1 && fk.columnsFrom[0] === column);
 
+const isPrimaryKey = (table: SnapshotTable, column: string) =>
+  table.columns[column]?.primaryKey === true ||
+  Object.values(table.compositePrimaryKeys ?? {}).some((pk) => pk.columns.includes(column));
+
+const isForeignKeyColumn = (table: SnapshotTable, column: string) =>
+  Object.values(table.foreignKeys).some((fk) => fk.columnsFrom.includes(column));
+
+const onDeleteText = (onDelete?: string) => (onDelete && onDelete !== "no action" ? `(ON DELETE ${onDelete.toUpperCase()})` : "");
+
 const isUniqueColumn = (table: SnapshotTable, column: string) =>
   Object.values(table.indexes).some((index) => index.isUnique && index.columns.length === 1 && index.columns[0] === column);
 
@@ -64,7 +75,11 @@ function renderErDiagram(snapshot: Snapshot, order: string[]): string {
     const table = snapshot.tables[tableName]!;
     lines.push(`  ${tableName} {`);
     for (const column of Object.values(table.columns)) {
-      const keys = [column.primaryKey && "PK", foreignKeyOf(table, column.name) && "FK", isUniqueColumn(table, column.name) && "UK"];
+      const keys = [
+        isPrimaryKey(table, column.name) && "PK",
+        isForeignKeyColumn(table, column.name) && "FK",
+        isUniqueColumn(table, column.name) && "UK",
+      ];
       const keyText = keys.filter(Boolean).join(", ");
       lines.push(`    ${column.type} ${column.name}${keyText ? ` ${keyText}` : ""}`);
     }
@@ -85,16 +100,25 @@ function renderTable(table: SnapshotTable, label: string, columns: Record<string
   const lines = [`### 2.${number} ${table.name}(${label})`, "", "| 列 | 型 | NULL | キー | 意味 |", "|---|---|---|---|---|"];
   for (const column of Object.values(table.columns)) {
     const fk = foreignKeyOf(table, column.name);
-    const onDelete = fk?.onDelete && fk.onDelete !== "no action" ? `(ON DELETE ${fk.onDelete.toUpperCase()})` : "";
     const keys = [
-      column.primaryKey ? "PK" : "",
+      isPrimaryKey(table, column.name) ? "PK" : "",
       isUniqueColumn(table, column.name) ? "UK" : "",
-      fk ? `FK → ${fk.tableTo}.${fk.columnsTo.join(", ")}${onDelete}` : "",
+      fk ? `FK → ${fk.tableTo}.${fk.columnsTo.join(", ")}${onDeleteText(fk.onDelete)}` : "",
     ];
     const row = [column.name, column.type.toUpperCase(), column.notNull ? "NOT NULL" : "NULL 可", keys.filter(Boolean).join("、"), columns[column.name]!];
     lines.push(`| ${row.map(cell).join(" | ")} |`);
   }
+  // 複数の列からなる主キー・一意制約・外部キーは、列ごとのキーでは表しきれないため、ここに示す
   const constraints = [
+    ...Object.values(table.compositePrimaryKeys ?? {}).map((pk) => [pk.name, "PRIMARY KEY", `(${pk.columns.join(", ")})`]),
+    ...Object.values(table.uniqueConstraints ?? {}).map((unique) => [unique.name, "UNIQUE", `(${unique.columns.join(", ")})`]),
+    ...Object.values(table.foreignKeys)
+      .filter((fk) => fk.columnsFrom.length > 1)
+      .map((fk) => [
+        fk.name,
+        "FOREIGN KEY",
+        `(${fk.columnsFrom.join(", ")}) → ${fk.tableTo}(${fk.columnsTo.join(", ")})${onDeleteText(fk.onDelete)}`,
+      ]),
     ...Object.values(table.indexes).map((index) => [index.name, index.isUnique ? "UNIQUE" : "INDEX", `(${index.columns.join(", ")})`]),
     ...Object.values(table.checkConstraints).map((check) => [check.name, "CHECK", readableCheck(table.name, check.value)]),
   ];

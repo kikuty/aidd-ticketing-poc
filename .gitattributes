@@ -1,0 +1,2 @@
+# 自動生成したテーブル定義書は、単体テストで生成結果と比較するため、改行を LF に固定する
+docs/design/db-schema.md text eol=lf
