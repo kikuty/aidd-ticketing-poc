@@ -38,6 +38,13 @@ function verifyCookie(secret: Buffer, cookie: string | undefined): string | null
   return timingSafeEqual(Buffer.from(signature), Buffer.from(sign(secret, id))) ? id : null;
 }
 
+// フォームで送信された CSRF トークンが、セッションの CSRF トークンと一致するかを一定時間で確かめる(REQ-103)
+export function isValidCsrfToken(session: Session, token: string): boolean {
+  const expected = Buffer.from(session.csrfToken);
+  const actual = Buffer.from(token);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
 export function createSessionStore({ db, secret, now }: SessionStoreDeps) {
   const byHash = (idHash: string) => eq(sessions.idHash, idHash);
 
