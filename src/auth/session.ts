@@ -20,7 +20,9 @@ export interface Session {
 }
 
 // 販売画面へ戻すときに、セッションに保存して1回だけ表示するメッセージ(アーキテクチャ設計書 4章 R5・R6)
-export type FlashId = "M03" | "M04" | "M05" | "M06";
+const FLASH_IDS = ["M03", "M04", "M05", "M06"] as const;
+export type FlashId = (typeof FLASH_IDS)[number];
+const isFlashId = (value: string | null): value is FlashId => FLASH_IDS.some((id) => id === value);
 export interface Flash {
   id: FlashId;
   value: number | null;
@@ -93,14 +95,21 @@ export function createSessionStore({ db, secret, now }: SessionStoreDeps) {
       db.delete(sessions).where(byHash(session.idHash)).run();
     },
 
-    // 仮の実装(テストの確認用)。保存せず、取り出しは常に null を返す
+    // 販売画面へ戻すときのメッセージを保存する。後から保存したもので上書きする
     setFlash(session: Session, id: FlashId, value: number | null = null): void {
-      void [session, id, value];
+      db.update(sessions).set({ flashCode: id, flashValue: value }).where(byHash(session.idHash)).run();
     },
 
+    // 保存したメッセージを取り出して消去する(1回だけ表示する。TC-088)
     takeFlash(session: Session): Flash | null {
-      void session;
-      return null;
+      const row = db
+        .select({ id: sessions.flashCode, value: sessions.flashValue })
+        .from(sessions)
+        .where(byHash(session.idHash))
+        .get();
+      if (!row || !isFlashId(row.id)) return null;
+      db.update(sessions).set({ flashCode: null, flashValue: null }).where(byHash(session.idHash)).run();
+      return { id: row.id, value: row.value };
     },
   };
 }

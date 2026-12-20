@@ -9,7 +9,6 @@ import { AppLayout, type LoginUser } from "./layout.js";
 const QUANTITIES = Array.from({ length: MAX_TICKETS_PER_PERFORMANCE }, (_, i) => i + 1);
 
 export function SalesPage({ user, shows, message }: { user: LoginUser; shows: SalesShow[]; message?: string | undefined }) {
-  void message;
   return (
     <AppLayout title="販売" user={user}>
       <div class="page-title">
@@ -18,6 +17,12 @@ export function SalesPage({ user, shows, message }: { user: LoginUser; shows: Sa
           公演と券種を1つ選び、枚数を選んでください。1つの公演で購入できるのは{MAX_TICKETS_PER_PERFORMANCE}枚までです。
         </p>
       </div>
+      {message ? (
+        <p role="alert" class="alert">
+          <strong>エラー:</strong>
+          {message}
+        </p>
+      ) : null}
       <form method="post" action="/purchase/confirm">
         <input type="hidden" name="csrfToken" value={user.csrfToken} />
         <div class="shows">
