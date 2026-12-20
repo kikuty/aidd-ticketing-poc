@@ -19,6 +19,13 @@ export interface Session {
   csrfToken: string;
 }
 
+// 販売画面へ戻すときに、セッションに保存して1回だけ表示するメッセージ(アーキテクチャ設計書 4章 R5・R6)
+export type FlashId = "M03" | "M04" | "M05" | "M06";
+export interface Flash {
+  id: FlashId;
+  value: number | null;
+}
+
 export interface SessionStoreDeps {
   db: Database["db"];
   secret: Buffer;
@@ -84,6 +91,16 @@ export function createSessionStore({ db, secret, now }: SessionStoreDeps) {
 
     destroy(session: Session): void {
       db.delete(sessions).where(byHash(session.idHash)).run();
+    },
+
+    // 仮の実装(テストの確認用)。保存せず、取り出しは常に null を返す
+    setFlash(session: Session, id: FlashId, value: number | null = null): void {
+      void [session, id, value];
+    },
+
+    takeFlash(session: Session): Flash | null {
+      void session;
+      return null;
     },
   };
 }

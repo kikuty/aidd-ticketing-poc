@@ -1,5 +1,6 @@
 // 販売画面の一覧の読込み(アーキテクチャ設計書 3章)。DB の接続は引数で受け取る
 import { asc, eq } from "drizzle-orm";
+import type { Flash } from "../auth/session.js";
 import type { Database } from "../db/client.js";
 import { shows, ticketTypes } from "../db/schema.js";
 
@@ -43,4 +44,25 @@ export function listShows(db: Database["db"]): SalesShow[] {
     show.ticketTypes.push(ticketType);
   }
   return result;
+}
+
+export type ConfirmResult = { ok: true; purchaseToken: string } | { ok: false; flash: Flash };
+
+// 仮の実装(テストの確認用)。正しい署名で誤った値を返す
+export function createPendingPurchase(
+  db: Database["db"],
+  input: { sessionIdHash: string; userId: number; selection: string; quantity: string; now: number },
+): ConfirmResult {
+  void [db, input];
+  return { ok: false, flash: { id: "M04", value: null } };
+}
+
+// 仮の実装(テストの確認用)。正しい署名で誤った値を返す
+export function findPendingPurchase(
+  db: Database["db"],
+  sessionIdHash: string,
+  purchaseToken: string,
+): { ticketTypeId: number; quantity: number } | undefined {
+  void [db, sessionIdHash, purchaseToken];
+  return { ticketTypeId: 0, quantity: 0 };
 }

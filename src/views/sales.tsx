@@ -8,7 +8,8 @@ import { AppLayout, type LoginUser } from "./layout.js";
 
 const QUANTITIES = Array.from({ length: MAX_TICKETS_PER_PERFORMANCE }, (_, i) => i + 1);
 
-export function SalesPage({ user, shows }: { user: LoginUser; shows: SalesShow[] }) {
+export function SalesPage({ user, shows, message }: { user: LoginUser; shows: SalesShow[]; message?: string | undefined }) {
+  void message;
   return (
     <AppLayout title="販売" user={user}>
       <div class="page-title">

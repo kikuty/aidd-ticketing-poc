@@ -11,7 +11,8 @@ import type { Database } from "./db/client.js";
 import { users } from "./db/schema.js";
 import { MESSAGES } from "./domain/messages.js";
 import { BODY_LIMIT_BYTES, securityHeaders } from "./http/security.js";
-import { listShows } from "./services/sales.js";
+import { createPendingPurchase, findPendingPurchase, listShows } from "./services/sales.js";
+import { ConfirmPage } from "./views/confirm.js";
 import { ErrorPage } from "./views/error.js";
 import type { LoginUser } from "./views/layout.js";
 import { LoginPage } from "./views/login.js";
@@ -140,6 +141,17 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
 
   // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する
   app.get("/sales", (c) => c.html(<SalesPage user={userOf(c)} shows={listShows(db)} />));
+
+  // 仮の実装(テストの確認用)
+  app.post("/purchase/confirm", (c) => {
+    void createPendingPurchase;
+    return c.redirect("/sales", 303);
+  });
+
+  app.get("/purchase/confirm/:token", (c) => {
+    void findPendingPurchase;
+    return c.html(<ConfirmPage user={userOf(c)} />);
+  });
 
   return app;
 }
