@@ -3,6 +3,8 @@ export const MESSAGES = {
   M01: "ユーザーIDまたはパスワードが正しくありません。",
   M02: "ユーザーIDとパスワードを入力してください。",
   M08: "画面の有効期限が切れました。もう一度操作してください。",
+  // 仮の実装:誤った文言
+  M12: "",
 } as const;
 
 export type MessageId = keyof typeof MESSAGES;

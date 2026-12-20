@@ -7,6 +7,7 @@ import { createSessionStore, isValidCsrfToken, type Session } from "./auth/sessi
 import type { Database } from "./db/client.js";
 import { users } from "./db/schema.js";
 import { MESSAGES } from "./domain/messages.js";
+import { securityHeaders } from "./http/security.js";
 import { ErrorPage } from "./views/error.js";
 import { LoginPage } from "./views/login.js";
 import { SalesPage } from "./views/sales.js";
@@ -50,6 +51,9 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     c.set("loginId", user.loginId);
     await next();
   });
+
+  // 仮の実装:応答ヘッダーの共通の処理(何もしない)
+  app.use("*", securityHeaders);
 
   // 共通のスタイルシート。ログイン前の画面でも使うため、認証を要しない
   app.get("/static/app.css", (c) => c.body(APP_CSS, 200, { "content-type": "text/css; charset=utf-8" }));
