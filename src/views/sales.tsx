@@ -1,7 +1,9 @@
-// 販売画面の仮の画面(アーキテクチャ設計書 3章)。公演・券種の選択は Issue 5 以降で実装する
+// 販売画面(アーキテクチャ設計書 3章)。仮の実装(テストの確認用)
+import type { SalesShow } from "../services/sales.js";
 import { AppLayout, type LoginUser } from "./layout.js";
 
-export function SalesPage({ user }: { user: LoginUser }) {
+export function SalesPage({ user, shows }: { user: LoginUser; shows: SalesShow[] }) {
+  void shows;
   return (
     <AppLayout title="販売" user={user}>
       <h1>チケットを選ぶ</h1>
