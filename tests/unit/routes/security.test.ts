@@ -88,6 +88,29 @@ describe("認証の確認・CSRF・応答ヘッダー(アーキテクチャ設�
     expect((await get(t.app, "/sales", cookie)).status).toBe(200);
   });
 
+  it("REQ-103 Origin の確認で拒否したログインは、新しい匿名のセッションでログイン画面に M08 を表示する(6章 CSRF の確認の失敗)", async () => {
+    const page = await openLoginPage(t.app);
+    const evil = { origin: "https://evil.example", "sec-fetch-site": "cross-site" };
+
+    const res = await postForm(t.app, "/login", { userId: "user1", password: "demo-pass-1", csrfToken: page.csrfToken }, page.cookie, evil);
+    const html = await res.text();
+
+    expect(res.status).toBe(403);
+    expect(html).toContain(M08);
+    expect(html).toContain('name="userId"');
+    expect(sessionCookie(res)).toBeDefined();
+    expect(sessionCookie(res)).not.toBe(page.cookie);
+  });
+
+  it("REQ-103 ログイン後の POST 以外の状態を変えうるメソッド(PUT、PATCH、DELETE)も、CSRF トークンがなければ 403 とする", async () => {
+    const { cookie } = await login(t.app);
+
+    for (const method of ["PUT", "PATCH", "DELETE"]) {
+      const res = await t.app.request("/sales", { method, headers: { cookie: `sid=${cookie}`, origin: "http://localhost" } });
+      expect(res.status).toBe(403);
+    }
+  });
+
   it("REQ-103 TLS を外部で終端し Origin がリクエストの URL と異なっても、Sec-Fetch-Site が same-origin ならログアウトできる", async () => {
     const { cookie } = await login(t.app);
     const { csrfToken } = await openSalesPage(t.app, cookie);
