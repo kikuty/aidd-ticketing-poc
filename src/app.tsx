@@ -51,8 +51,8 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     await next();
   });
 
-  // 共通のスタイルシート。仮の実装:誤った応答(501)を返す
-  app.get("/static/app.css", (c) => c.body(APP_CSS, 501));
+  // 共通のスタイルシート。ログイン前の画面でも使うため、認証を要しない
+  app.get("/static/app.css", (c) => c.body(APP_CSS, 200, { "content-type": "text/css; charset=utf-8" }));
 
   // R1:ログイン状態に応じて、販売画面又はログイン画面へ移る
   app.get("/", (c) => c.redirect(sessions.load(getCookie(c, SESSION_COOKIE))?.userId == null ? "/login" : "/sales", 302));
@@ -93,7 +93,7 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     const form = await c.req.parseBody();
     const session = c.get("session");
     if (!isValidCsrfToken(session, formText(form.csrfToken))) {
-      return c.html(<ErrorPage message={MESSAGES.M08} loggedIn />, 403);
+      return c.html(<ErrorPage message={MESSAGES.M08} user={{ loginId: c.get("loginId"), csrfToken: session.csrfToken }} />, 403);
     }
     sessions.destroy(session);
     deleteCookie(c, SESSION_COOKIE, { secure: true, path: "/" });
@@ -102,7 +102,7 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
 
   // R5:販売画面(仮の画面)。公演・券種の選択は Issue 5 以降で実装する
   app.get("/sales", requireLogin, (c) =>
-    c.html(<SalesPage userId={c.get("loginId")} csrfToken={c.get("session").csrfToken} />),
+    c.html(<SalesPage user={{ loginId: c.get("loginId"), csrfToken: c.get("session").csrfToken }} />),
   );
 
   return app;

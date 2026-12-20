@@ -1,18 +1,15 @@
-// エラー画面(アーキテクチャ設計書 3章)。エラーの旨と、ログイン済みなら販売画面、未ログインならログイン画面へのリンクを表示する
-export function ErrorPage({ message, loggedIn }: { message: string; loggedIn: boolean }) {
+// エラー画面(アーキテクチャ設計書 3章)。ログイン済みでのエラー画面とし、共通のヘッダーと販売画面へのリンクを表示する。
+// 未ログインでのエラー画面(500 等)は、共通のエラー処理を実装する Issue 5 で追加する
+import { AppLayout, type LoginUser } from "./layout.js";
+
+export function ErrorPage({ message, user }: { message: string; user: LoginUser }) {
   return (
-    <html lang="ja">
-      <head>
-        <meta charset="utf-8" />
-        <title>エラー - チケット発券システム</title>
-      </head>
-      <body>
-        <main>
-          <h1>エラー</h1>
-          <p role="alert">{message}</p>
-          {loggedIn ? <a href="/sales">販売画面へ戻る</a> : <a href="/login">ログイン画面へ戻る</a>}
-        </main>
-      </body>
-    </html>
+    <AppLayout title="エラー" user={user}>
+      <div class="card center">
+        <p class="kicker">エラー</p>
+        <h1>{message}</h1>
+        <a href="/sales" class="button">販売画面へ戻る</a>
+      </div>
+    </AppLayout>
   );
 }
