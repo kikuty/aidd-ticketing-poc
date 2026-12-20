@@ -12,6 +12,7 @@ export default defineConfig({
       thresholds: {
         branches: 80,
         "src/domain/**": { branches: 90 },
+        "src/auth/**": { branches: 90 },
       },
     },
   },
