@@ -76,6 +76,13 @@ describe("選択(公演 ID-券種 ID)の検証", () => {
     expect(parseSelection(undefined)).toEqual({ ok: false, error: "M03" });
     expect(parseSelection("")).toEqual({ ok: false, error: "M03" });
   });
+
+  // TC 一覧への追加(/code-review の指摘):整数として正確に表せない ID は、入力と異なる ID になるため受け付けない
+  it("REQ-022-2 桁あふれした ID を含む選択は無効(M04)", () => {
+    for (const raw of ["9007199254740993-1", "1-99999999999999999999"]) {
+      expect(parseSelection(raw)).toEqual({ ok: false, error: "M04" });
+    }
+  });
 });
 
 describe("購入の可否", () => {
