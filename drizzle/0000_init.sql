@@ -5,7 +5,8 @@ CREATE TABLE `pending_purchases` (
 	`quantity` integer NOT NULL,
 	`created_at` integer NOT NULL,
 	FOREIGN KEY (`session_id_hash`) REFERENCES `sessions`(`id_hash`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`ticket_type_id`) REFERENCES `ticket_types`(`id`) ON UPDATE no action ON DELETE no action
+	FOREIGN KEY (`ticket_type_id`) REFERENCES `ticket_types`(`id`) ON UPDATE no action ON DELETE no action,
+	CONSTRAINT "pending_purchases_quantity_check" CHECK("pending_purchases"."quantity" BETWEEN 1 AND 4)
 );
 --> statement-breakpoint
 CREATE TABLE `purchases` (
@@ -18,9 +19,14 @@ CREATE TABLE `purchases` (
 	`purchased_at` integer NOT NULL,
 	`purchase_token` text NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`ticket_type_id`) REFERENCES `ticket_types`(`id`) ON UPDATE no action ON DELETE no action
+	FOREIGN KEY (`ticket_type_id`) REFERENCES `ticket_types`(`id`) ON UPDATE no action ON DELETE no action,
+	CONSTRAINT "purchases_quantity_check" CHECK("purchases"."quantity" BETWEEN 1 AND 4),
+	CONSTRAINT "purchases_unit_price_check" CHECK("purchases"."unit_price" >= 0),
+	CONSTRAINT "purchases_total_price_check" CHECK("purchases"."total_price" = "purchases"."unit_price" * "purchases"."quantity")
 );
 --> statement-breakpoint
+CREATE UNIQUE INDEX `purchases_purchase_token_unique` ON `purchases` (`purchase_token`);--> statement-breakpoint
+CREATE INDEX `purchases_user_purchased_at_idx` ON `purchases` (`user_id`,`purchased_at`);--> statement-breakpoint
 CREATE TABLE `sessions` (
 	`id_hash` text PRIMARY KEY NOT NULL,
 	`user_id` integer,
@@ -48,9 +54,13 @@ CREATE TABLE `ticket_types` (
 	`price` integer NOT NULL,
 	`remaining` integer NOT NULL,
 	`display_order` integer NOT NULL,
-	FOREIGN KEY (`show_id`) REFERENCES `shows`(`id`) ON UPDATE no action ON DELETE no action
+	FOREIGN KEY (`show_id`) REFERENCES `shows`(`id`) ON UPDATE no action ON DELETE no action,
+	CONSTRAINT "ticket_types_price_check" CHECK("ticket_types"."price" >= 0),
+	CONSTRAINT "ticket_types_remaining_check" CHECK("ticket_types"."remaining" >= 0)
 );
 --> statement-breakpoint
+CREATE UNIQUE INDEX `ticket_types_show_name_unique` ON `ticket_types` (`show_id`,`name`);--> statement-breakpoint
+CREATE UNIQUE INDEX `ticket_types_show_display_order_unique` ON `ticket_types` (`show_id`,`display_order`);--> statement-breakpoint
 CREATE TABLE `users` (
 	`id` integer PRIMARY KEY NOT NULL,
 	`login_id` text NOT NULL,

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "fdf51f37-e61d-4997-8a33-c83bd762dc84",
+  "id": "ecab6211-618e-43c7-9160-6124704c7090",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "pending_purchases": {
@@ -74,7 +74,12 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "pending_purchases_quantity_check": {
+          "name": "pending_purchases_quantity_check",
+          "value": "\"pending_purchases\".\"quantity\" BETWEEN 1 AND 4"
+        }
+      }
     },
     "purchases": {
       "name": "purchases",
@@ -136,7 +141,23 @@
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "purchases_purchase_token_unique": {
+          "name": "purchases_purchase_token_unique",
+          "columns": [
+            "purchase_token"
+          ],
+          "isUnique": true
+        },
+        "purchases_user_purchased_at_idx": {
+          "name": "purchases_user_purchased_at_idx",
+          "columns": [
+            "user_id",
+            "purchased_at"
+          ],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {
         "purchases_user_id_users_id_fk": {
           "name": "purchases_user_id_users_id_fk",
@@ -167,7 +188,20 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "purchases_quantity_check": {
+          "name": "purchases_quantity_check",
+          "value": "\"purchases\".\"quantity\" BETWEEN 1 AND 4"
+        },
+        "purchases_unit_price_check": {
+          "name": "purchases_unit_price_check",
+          "value": "\"purchases\".\"unit_price\" >= 0"
+        },
+        "purchases_total_price_check": {
+          "name": "purchases_total_price_check",
+          "value": "\"purchases\".\"total_price\" = \"purchases\".\"unit_price\" * \"purchases\".\"quantity\""
+        }
+      }
     },
     "sessions": {
       "name": "sessions",
@@ -341,7 +375,24 @@
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "ticket_types_show_name_unique": {
+          "name": "ticket_types_show_name_unique",
+          "columns": [
+            "show_id",
+            "name"
+          ],
+          "isUnique": true
+        },
+        "ticket_types_show_display_order_unique": {
+          "name": "ticket_types_show_display_order_unique",
+          "columns": [
+            "show_id",
+            "display_order"
+          ],
+          "isUnique": true
+        }
+      },
       "foreignKeys": {
         "ticket_types_show_id_shows_id_fk": {
           "name": "ticket_types_show_id_shows_id_fk",
@@ -359,7 +410,16 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "ticket_types_price_check": {
+          "name": "ticket_types_price_check",
+          "value": "\"ticket_types\".\"price\" >= 0"
+        },
+        "ticket_types_remaining_check": {
+          "name": "ticket_types_remaining_check",
+          "value": "\"ticket_types\".\"remaining\" >= 0"
+        }
+      }
     },
     "users": {
       "name": "users",
