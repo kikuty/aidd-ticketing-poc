@@ -4,10 +4,9 @@ import { createAuthenticator } from "./auth/login.js";
 import { createSessionStore, isValidCsrfToken } from "./auth/session.js";
 import type { Database } from "./db/client.js";
 import { MESSAGES } from "./domain/messages.js";
-import { APP_NAME } from "./views/constants.js";
 import { LoginPage } from "./views/login.js";
 
-export const APP_TITLE = APP_NAME;
+export const APP_TITLE = "チケット発券システム";
 
 // アプリケーションが外部から受け取る依存関係(アーキテクチャ設計書 2.2)
 export interface AppDeps {
@@ -33,7 +32,8 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono {
   const sessions = createSessionStore({ db, secret, now });
   const authenticate = createAuthenticator(db, iterations);
 
-  // Issue 1 のひな形。R1(ログイン状態に応じたリダイレクト)は Issue 5 で実装する
+  // Issue 1 のひな形。R1(ログイン状態に応じたリダイレクト)は Issue 5 で実装する。
+  // 画面に共通の骨格(レイアウト)は、画面を追加する Issue 4 で部品に分ける
   app.get("/", (c) =>
     c.html(
       <html lang="ja">

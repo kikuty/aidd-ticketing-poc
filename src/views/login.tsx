@@ -1,12 +1,10 @@
 // ログイン画面(アーキテクチャ設計書 3章)。画面の共通部品と見た目は、Issue 4 の後続の PR で画面案に合わせる
-import { APP_NAME } from "./constants.js";
-
 export function LoginPage({ csrfToken, message }: { csrfToken: string; message?: string | undefined }) {
   return (
     <html lang="ja">
       <head>
         <meta charset="utf-8" />
-        <title>ログイン - {APP_NAME}</title>
+        <title>ログイン - チケット発券システム</title>
       </head>
       <body>
         <main>

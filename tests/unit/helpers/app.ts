@@ -1,18 +1,14 @@
 // ルートの API テストの共通部品。インメモリの DB に初期データを登録し、アプリケーションを組み立てる
 import { createApp } from "../../../src/app.js";
-import { openDatabase, type Database } from "../../../src/db/client.js";
+import { openDatabase } from "../../../src/db/client.js";
 import { initializeDatabase } from "../../../src/db/init.js";
 
 export const TEST_SECRET = Buffer.alloc(32, "k");
 export const TEST_ITERATIONS = 1000;
 
-export interface TestApp {
-  database: Database;
-  app: ReturnType<typeof createApp>;
-  clock: { now: number };
-}
+export type TestApp = ReturnType<typeof createTestApp>;
 
-export function createTestApp(): TestApp {
+export function createTestApp() {
   const database = openDatabase(":memory:");
   initializeDatabase(database.db, { iterations: TEST_ITERATIONS });
   const clock = { now: 1_797_000_000_000 };
