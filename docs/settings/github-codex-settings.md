@@ -367,7 +367,7 @@ jobs:
         run: npm run test:e2e
 ```
 
-ci.yml の読み方は次のとおり。
+ci.yml の各項目の意味は、次のとおりである。
 
 - on:実行の契機。プルリクエストの作成・更新時と、main への push 時に実行する。
 - permissions:ワークフローに渡す GITHUB_TOKEN(自動で発行されるトークン)の権限。contents: read で読取りのみとする。
