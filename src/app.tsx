@@ -4,7 +4,9 @@ import { createAuthenticator } from "./auth/login.js";
 import { createSessionStore, isValidCsrfToken } from "./auth/session.js";
 import type { Database } from "./db/client.js";
 import { MESSAGES } from "./domain/messages.js";
+import { ErrorPage } from "./views/error.js";
 import { LoginPage } from "./views/login.js";
+import { SalesPage } from "./views/sales.js";
 
 export const APP_TITLE = "チケット発券システム";
 
@@ -77,6 +79,10 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono {
     setSessionCookie(c, sessions.regenerate(session, result.userId).cookie);
     return c.redirect("/sales", 303);
   });
+
+  // 仮の実装:正しいパスで、誤った応答(501)を返す。R4 ログアウト、R5 販売画面(仮の画面)
+  app.post("/logout", (c) => c.html(<ErrorPage message="" loggedIn={false} />, 501));
+  app.get("/sales", (c) => c.html(<SalesPage userId="" csrfToken="" />, 501));
 
   return app;
 }
