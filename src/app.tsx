@@ -34,6 +34,8 @@ type Env = { Variables: { session: Session; loginId: string } };
 
 // 未ログインで通すルート(メソッドとパス)。これ以外は認証を要する(4章 R1〜R3、共通のスタイルシート)
 const PUBLIC_ROUTES = new Set(["GET /", "GET /login", "POST /login", "GET /static/app.css"]);
+// 状態を変えないメソッド。これ以外は CSRF トークンを確かめる
+const SAFE_METHODS = new Set(["GET", "OPTIONS"]);
 
 // セッションの Cookie。HttpOnly、SameSite=Lax、Secure、Path=/ とし、有効期限は付けない(REQ-102)
 function setSessionCookie(c: Context<Env>, value: string) {
@@ -48,6 +50,15 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
   const authenticate = createAuthenticator(db, iterations);
   const findUser = (id: number) => db.select({ loginId: users.loginId }).from(users).where(eq(users.id, id)).get();
 
+  // ログインの CSRF の確認(トークン又は Origin)に失敗した場合は、新しい匿名のセッションでログイン画面に M08 を表示し、
+  // もう一度入力すればログインできるようにする(6章)
+  const loginExpired = (c: Context<Env>) => {
+    const old = sessions.load(getCookie(c, SESSION_COOKIE));
+    if (old) sessions.destroy(old);
+    const issued = sessions.start();
+    setSessionCookie(c, issued.cookie);
+    return c.html(<LoginPage csrfToken={issued.session.csrfToken} message={MESSAGES.M08} />, 403);
+  };
   const userOf = (c: Context<Env>): LoginUser => ({ loginId: c.get("loginId"), csrfToken: c.get("session").csrfToken });
 
   // 共通の処理は、応答ヘッダー → 本文の上限 → Origin の確認 → 認証の確認 → CSRF トークンの確認の順に行う
@@ -58,7 +69,7 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
 
   // 認証の確認は原則拒否とし、未ログインで通すのは PUBLIC_ROUTES だけとする。それ以外は、ルートの有無にかかわらず
   // ログイン画面へ移す(REQ-003、006、R12)。リダイレクトは、GET の後は 302、POST の後は 303 とする(4章)。
-  // ログイン後の POST は、ルートの処理の前に CSRF トークンを確かめる(REQ-103)
+  // ログイン後の GET 以外のリクエストは、ルートの処理の前に CSRF トークンを確かめる(REQ-103)
   const requireLogin = createMiddleware<Env>(async (c, next) => {
     const method = c.req.method === "HEAD" ? "GET" : c.req.method;
     if (PUBLIC_ROUTES.has(`${method} ${c.req.path}`)) return next();
@@ -67,7 +78,7 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     if (!session || !user) return c.redirect("/login", method === "GET" ? 302 : 303);
     c.set("session", session);
     c.set("loginId", user.loginId);
-    if (method === "POST" && !isValidCsrfToken(session, formText((await c.req.parseBody()).csrfToken))) {
+    if (!SAFE_METHODS.has(method) && !isValidCsrfToken(session, formText((await c.req.parseBody()).csrfToken))) {
       return c.html(<ErrorPage message={MESSAGES.M08} user={userOf(c)} />, 403);
     }
     await next();
@@ -77,7 +88,9 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
   // Origin の確認と本文の上限による拒否。Origin の確認による 403 はエラー画面で示す。
   // それ以外の例外の扱い(M11 のエラー画面、ログ)は Issue 9 で実装する
   app.onError((error, c) => {
-    if (error instanceof HTTPException && error.status === 403) return c.html(<ErrorPage message={MESSAGES.M08} />, 403);
+    if (error instanceof HTTPException && error.status === 403) {
+      return c.req.method === "POST" && c.req.path === "/login" ? loginExpired(c) : c.html(<ErrorPage message={MESSAGES.M08} />, 403);
+    }
     if (error instanceof HTTPException) return error.getResponse();
     console.error(error);
     return c.text("Internal Server Error", 500);
@@ -108,13 +121,7 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
   app.post("/login", async (c) => {
     const form = await c.req.parseBody();
     const session = sessions.load(getCookie(c, SESSION_COOKIE));
-    if (!session || !isValidCsrfToken(session, formText(form.csrfToken))) {
-      // 新しい匿名のセッションでログイン画面を表示し、もう一度入力すればログインできるようにする
-      if (session) sessions.destroy(session);
-      const issued = sessions.start();
-      setSessionCookie(c, issued.cookie);
-      return c.html(<LoginPage csrfToken={issued.session.csrfToken} message={MESSAGES.M08} />, 403);
-    }
+    if (!session || !isValidCsrfToken(session, formText(form.csrfToken))) return loginExpired(c);
     const result = authenticate(formText(form.userId), formText(form.password));
     if (!result.ok) {
       return c.html(<LoginPage csrfToken={session.csrfToken} message={MESSAGES[result.message]} />, 401);
