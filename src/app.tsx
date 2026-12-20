@@ -1,14 +1,15 @@
 import { Hono, type Context } from "hono";
-import { getCookie, setCookie } from "hono/cookie";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { createMiddleware } from "hono/factory";
+import { eq } from "drizzle-orm";
 import { createAuthenticator } from "./auth/login.js";
-import { createSessionStore, isValidCsrfToken } from "./auth/session.js";
+import { createSessionStore, isValidCsrfToken, type Session } from "./auth/session.js";
 import type { Database } from "./db/client.js";
+import { users } from "./db/schema.js";
 import { MESSAGES } from "./domain/messages.js";
 import { ErrorPage } from "./views/error.js";
 import { LoginPage } from "./views/login.js";
 import { SalesPage } from "./views/sales.js";
-
-export const APP_TITLE = "チケット発券システム";
 
 // アプリケーションが外部から受け取る依存関係(アーキテクチャ設計書 2.2)
 export interface AppDeps {
@@ -22,6 +23,9 @@ export interface AppDeps {
 
 const SESSION_COOKIE = "sid";
 
+// 認証の確認を通ったリクエストで、ルートが参照するログイン中のセッションとユーザーID
+type Env = { Variables: { session: Session; loginId: string } };
+
 // セッションの Cookie。HttpOnly、SameSite=Lax、Secure、Path=/ とし、有効期限は付けない(REQ-102)
 function setSessionCookie(c: Context, value: string) {
   setCookie(c, SESSION_COOKIE, value, { httpOnly: true, secure: true, sameSite: "Lax", path: "/" });
@@ -29,30 +33,30 @@ function setSessionCookie(c: Context, value: string) {
 
 const formText = (value: unknown) => (typeof value === "string" ? value : "");
 
-export function createApp({ db, secret, now, iterations }: AppDeps): Hono {
-  const app = new Hono();
+export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
+  const app = new Hono<Env>();
   const sessions = createSessionStore({ db, secret, now });
   const authenticate = createAuthenticator(db, iterations);
+  const findUser = (id: number) => db.select({ loginId: users.loginId }).from(users).where(eq(users.id, id)).get();
 
-  // Issue 1 のひな形。R1(ログイン状態に応じたリダイレクト)は Issue 5 で実装する。
-  // 画面に共通の骨格(レイアウト)は、画面を追加する Issue 4 で部品に分ける
-  app.get("/", (c) =>
-    c.html(
-      <html lang="ja">
-        <head>
-          <meta charset="utf-8" />
-          <title>{APP_TITLE}</title>
-        </head>
-        <body>
-          <h1>{APP_TITLE}</h1>
-        </body>
-      </html>,
-    ),
-  );
+  // 認証が必要なルートの前に置く。未ログイン(セッションの失効を含む)はログイン画面へ移る(REQ-003、006)。
+  // リダイレクトは、GET の後は 302、POST の後は 303 とする(アーキテクチャ設計書 4章)
+  const requireLogin = createMiddleware<Env>(async (c, next) => {
+    const session = sessions.load(getCookie(c, SESSION_COOKIE));
+    const user = session?.userId == null ? undefined : findUser(session.userId);
+    if (!session || !user) return c.redirect("/login", c.req.method === "GET" ? 302 : 303);
+    c.set("session", session);
+    c.set("loginId", user.loginId);
+    await next();
+  });
+
+  // R1:ログイン状態に応じて、販売画面又はログイン画面へ移る
+  app.get("/", (c) => c.redirect(sessions.load(getCookie(c, SESSION_COOKIE))?.userId == null ? "/login" : "/sales", 302));
 
   // R2:ログイン画面。有効なセッションがなければ匿名のセッションを発行し、CSRF トークンを埋め込む
   app.get("/login", (c) => {
     let session = sessions.load(getCookie(c, SESSION_COOKIE));
+    if (session?.userId != null) return c.redirect("/sales", 302);
     if (!session) {
       const issued = sessions.start();
       setSessionCookie(c, issued.cookie);
@@ -80,9 +84,22 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono {
     return c.redirect("/sales", 303);
   });
 
-  // 仮の実装:正しいパスで、誤った応答(501)を返す。R4 ログアウト、R5 販売画面(仮の画面)
-  app.post("/logout", (c) => c.html(<ErrorPage message="" loggedIn={false} />, 501));
-  app.get("/sales", (c) => c.html(<SalesPage userId="" csrfToken="" />, 501));
+  // R4:ログアウト。CSRF トークンを確かめてからセッションを削除する(REQ-005、103)
+  app.post("/logout", requireLogin, async (c) => {
+    const form = await c.req.parseBody();
+    const session = c.get("session");
+    if (!isValidCsrfToken(session, formText(form.csrfToken))) {
+      return c.html(<ErrorPage message={MESSAGES.M08} loggedIn />, 403);
+    }
+    sessions.destroy(session);
+    deleteCookie(c, SESSION_COOKIE, { secure: true, path: "/" });
+    return c.redirect("/login", 303);
+  });
+
+  // R5:販売画面(仮の画面)。公演・券種の選択は Issue 5 以降で実装する
+  app.get("/sales", requireLogin, (c) =>
+    c.html(<SalesPage userId={c.get("loginId")} csrfToken={c.get("session").csrfToken} />),
+  );
 
   return app;
 }
