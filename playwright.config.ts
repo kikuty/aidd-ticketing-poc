@@ -18,11 +18,10 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // 起動の前に、E2E 専用の DB を初期データの状態に戻す(npm run db:init と同じ処理)
-    command: "npm run build && node dist/db/init-cli.js && npm start",
+    command: "npm run build && npm start",
     url: `http://localhost:${port}`,
     // SESSION_SECRET はリポジトリに値を置かず、実行のたびに乱数で生成する(REQ-106)
-    env: { PORT: String(port), SESSION_SECRET: randomBytes(32).toString("hex"), DATABASE_PATH: "data/e2e.db" },
+    env: { PORT: String(port), SESSION_SECRET: randomBytes(32).toString("hex") },
     reuseExistingServer: !process.env.CI,
   },
 });
