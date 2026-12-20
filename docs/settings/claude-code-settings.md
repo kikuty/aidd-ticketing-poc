@@ -15,7 +15,7 @@
 本書と「GitHub・Codex の設定」は、架空のチケット発券システムの PoC(Proof of Concept:概念実証)を題材に、AI 駆動開発を支える3つの技術、Claude Code(AI による実装)、GitHub(成果物の正本の管理と CI/CD)、Codex(AI による独立したレビュー)の設定を、そのまま使える具体例として示す。
 
 - **DS-930 に準拠**:DS-930 の設定例・テンプレートは文言をすべて含め、変更点と理由を明記した。
-- **具体例に基づく**:TypeScript・React による SPA(Single Page Application)を題材とし、設定値を本 PoC の実値で示した。
+- **具体例に基づく**:TypeScript・Hono による Web アプリケーション(サーバ側で HTML を生成し、DB に SQLite を用いる)を題材とし、設定値を本 PoC の実値で示した。
 - **実機で確認済み**:公開リポジトリに実際に適用し、動作を確かめた項目には【実機】を付した。
 
 本書は Claude Code の設定を扱う。GitHub と Codex の設定は「GitHub・Codex の設定」に示す。
@@ -345,12 +345,12 @@ DS-930 2.1.3 ①「最低限含めるべき内容(共通テンプレート。AGE
 # AGENTS.md — チケット発券システム PoC
 
 ## 概要
-- このリポジトリの目的：架空のチケット発券システム（1公演・1券種・1〜4枚を選んで購入を確定する SPA）を題材に、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を検証する
+- このリポジトリの目的：架空のチケット発券システム（ログインした利用者が1公演・1券種・1〜4枚を選んで購入を確定する Web アプリケーション。サーバ側で HTML を生成し、DB に SQLite を用いる）を題材に、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を検証する
 - 扱う情報の区分：機密性１（公開情報及び架空のデータのみ）（機密性３情報は扱わない）
 - 関連文書：docs/（企画書、要件定義書、設計書、ADR）
 
 ## 構成・コマンド
-- 言語・実行環境：TypeScript / Node.js 26（LTS）、React、Vite
+- 言語・実行環境：TypeScript / Node.js 26（LTS）、Hono（サーバ側での HTML 生成）、SQLite、Drizzle ORM
 - 依存関係の導入：npm ci
 - テスト：npm run test（Vitest）、npm run test:e2e（Playwright）（変更後に実行する）
 - 静的解析・SAST：npm run lint、npm run typecheck、CodeQL（CI で実行）

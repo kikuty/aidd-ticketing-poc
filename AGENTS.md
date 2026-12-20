@@ -2,12 +2,12 @@
 # AGENTS.md — チケット発券システム PoC
 
 ## 概要
-- このリポジトリの目的：架空のチケット発券システム（1公演・1券種・1〜4枚を選んで購入を確定する SPA）を題材に、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を検証する
+- このリポジトリの目的：架空のチケット発券システム（ログインした利用者が1公演・1券種・1〜4枚を選んで購入を確定する Web アプリケーション。サーバ側で HTML を生成し、DB に SQLite を用いる）を題材に、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を検証する
 - 扱う情報の区分：機密性１（公開情報及び架空のデータのみ）（機密性３情報は扱わない）
 - 関連文書：docs/（企画書、要件定義書、設計書、ADR）
 
 ## 構成・コマンド
-- 言語・実行環境：TypeScript / Node.js 26（LTS）、React、Vite
+- 言語・実行環境：TypeScript / Node.js 26（LTS）、Hono（サーバ側での HTML 生成）、SQLite、Drizzle ORM
 - 依存関係の導入：npm ci
 - テスト：npm run test（Vitest）、npm run test:e2e（Playwright）（変更後に実行する）
 - 静的解析・SAST：npm run lint、npm run typecheck、CodeQL（CI で実行）
