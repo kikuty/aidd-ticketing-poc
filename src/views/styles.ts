@@ -12,6 +12,8 @@ h1{margin:0;font-size:24px;line-height:1.4}
 .card{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:40px 32px;display:flex;flex-direction:column;gap:24px}
 .login .card{max-width:400px}
 .card.center{max-width:560px;margin:24px auto 0;padding:48px 32px;align-items:center;text-align:center;gap:16px}
+.card.center h1{font-size:24px;line-height:1.5}
+.center .button{margin-top:16px}
 .kicker{margin:0;font-size:14px;font-weight:700;color:var(--sub);letter-spacing:.08em}
 .form{display:flex;flex-direction:column;gap:20px;margin:0}
 .field{display:flex;flex-direction:column;gap:8px}
@@ -20,7 +22,7 @@ input[type=text],input[type=password],select{height:48px;padding:0 14px;border:1
 .button{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 32px;border:none;border-radius:8px;background:var(--key);color:#fff;font-weight:700;text-decoration:none;cursor:pointer}
 .button:hover{background:var(--key-hover);color:#fff}
 .button-outline{height:36px;padding:0 16px;border:1px solid var(--key);border-radius:8px;background:#fff;color:var(--key);font-size:14px;font-weight:500;cursor:pointer}
-.alert{display:flex;gap:10px;margin:0;padding:12px 14px;border:1px solid var(--error);border-radius:8px;background:var(--error-bg);color:var(--error);font-size:14px}
+.alert{margin:0;padding:12px 14px;border:1px solid var(--error);border-radius:8px;background:var(--error-bg);color:var(--error);font-size:14px}
 header{background:#fff;border-bottom:1px solid var(--line)}
 .header-inner{max-width:1040px;margin:0 auto;padding:0 24px;min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .header-nav{display:flex;flex-wrap:wrap;align-items:center;gap:20px;font-size:14px}
