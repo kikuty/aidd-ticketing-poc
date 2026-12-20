@@ -1,10 +1,21 @@
 import { Hono } from "hono";
+import type { Database } from "./db/client.js";
 
 export const APP_TITLE = "チケット発券システム";
 
-// アプリケーションを組み立てる。DB 等の依存関係は、後続の Issue で引数として受け取る
-export function createApp(): Hono {
+// アプリケーションが外部から受け取る依存関係
+export interface AppDeps {
+  db: Database["db"];
+  secret: Buffer;
+  now: () => number;
+  iterations?: number;
+}
+
+// 仮の実装:ログインのルートは署名だけを持ち、誤った値を返す
+export function createApp(_deps: AppDeps): Hono {
   const app = new Hono();
+  app.get("/login", (c) => c.html(""));
+  app.post("/login", (c) => c.html(""));
 
   // Issue 1 のひな形。R1(ログイン状態に応じたリダイレクト)は Issue 5 で実装する。
   // 画面に共通の骨格(レイアウト)は、画面を追加する Issue 4 で部品に分ける
