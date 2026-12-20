@@ -11,6 +11,7 @@ import type { Database } from "./db/client.js";
 import { users } from "./db/schema.js";
 import { MESSAGES } from "./domain/messages.js";
 import { BODY_LIMIT_BYTES, securityHeaders } from "./http/security.js";
+import { listShows } from "./services/sales.js";
 import { ErrorPage } from "./views/error.js";
 import type { LoginUser } from "./views/layout.js";
 import { LoginPage } from "./views/login.js";
@@ -137,8 +138,8 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     return c.redirect("/login", 303);
   });
 
-  // R5:販売画面(仮の画面)。公演・券種の選択は Issue 5 以降で実装する
-  app.get("/sales", (c) => c.html(<SalesPage user={userOf(c)} />));
+  // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する
+  app.get("/sales", (c) => c.html(<SalesPage user={userOf(c)} shows={listShows(db)} />));
 
   return app;
 }

@@ -33,4 +33,20 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .content{max-width:1040px;margin:0 auto;padding:40px 24px 56px;display:flex;flex-direction:column;gap:28px}
 .content h1{font-size:28px}
 .lead{margin:0;color:var(--sub)}
+.page-title{display:flex;flex-direction:column;gap:8px}
+.content form{margin:0;display:flex;flex-direction:column;gap:28px}
+.shows{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start}
+.show{margin:0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:10px;min-width:0}
+.show legend{float:left;width:100%;padding:0;margin:0 0 6px;font-size:18px;font-weight:700}
+.ticket{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:400;cursor:pointer}
+.ticket:has(input:checked){border:2px solid var(--key);padding:7px 13px}
+.ticket:has(input:disabled){background:var(--bg);cursor:not-allowed}
+.ticket input{width:20px;height:20px;margin:0;accent-color:var(--key)}
+.ticket-body{flex:1;display:flex;flex-direction:column;gap:2px}
+.ticket-name,.price{font-weight:700}
+.remaining{font-size:13px;color:var(--sub)}
+.sold-out{align-self:flex-start;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:4px;background:var(--line);color:var(--sub);font-size:13px;font-weight:700}
+.order{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;padding:20px 24px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.order select{min-width:200px}
+.order .button{padding:0 40px}
 `;
