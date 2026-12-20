@@ -1,3 +1,4 @@
+import { pbkdf2Sync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "../../../src/auth/password.js";
 
@@ -42,5 +43,23 @@ describe("パスワードのハッシュ化(ADR-0003)", () => {
     for (const stored of broken) {
       expect(verifyPassword("demo-pass-1", stored)).toBe(false);
     }
+  });
+
+  // コードレビューでの指摘による追加:反復回数の上限とソルトの長さを確かめる
+  it("REQ-101 反復回数が上限を超える保存値との照合は、例外を出さずに失敗する", () => {
+    const valid = hashPassword("demo-pass-1", 1000);
+    const [, , salt, digest] = valid.split("$");
+    for (const iterations of ["10000001", "2147483648"]) {
+      const stored = ["pbkdf2_sha256", iterations, salt, digest].join("$");
+      expect(verifyPassword("demo-pass-1", stored)).toBe(false);
+    }
+  });
+
+  it("REQ-101 ソルトが16バイトでない保存値との照合は失敗する", () => {
+    const shortSalt = Buffer.from("short-salt");
+    const key = pbkdf2Sync("demo-pass-1", shortSalt, 1000, 32, "sha256");
+    const stored = ["pbkdf2_sha256", "1000", shortSalt.toString("base64"), key.toString("base64")].join("$");
+
+    expect(verifyPassword("demo-pass-1", stored)).toBe(false);
   });
 });
