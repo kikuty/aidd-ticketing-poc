@@ -25,10 +25,18 @@ export function get(app: TestApp["app"], path: string, cookie?: string) {
   return app.request(path, { headers: cookie ? { cookie: `sid=${cookie}` } : {} });
 }
 
-export function postForm(app: TestApp["app"], path: string, form: Record<string, string>, cookie?: string) {
+// フォームの送信。ブラウザと同じく、自身のオリジン(テストでは http://localhost)を Origin ヘッダーに付ける(6章 CSRF)。
+// headers で Origin 等を差し替えられる
+export function postForm(
+  app: TestApp["app"],
+  path: string,
+  form: Record<string, string>,
+  cookie?: string,
+  headers: Record<string, string> = { origin: "http://localhost" },
+) {
   return app.request(path, {
     method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded", ...(cookie ? { cookie: `sid=${cookie}` } : {}) },
+    headers: { "content-type": "application/x-www-form-urlencoded", ...headers, ...(cookie ? { cookie: `sid=${cookie}` } : {}) },
     body: new URLSearchParams(form).toString(),
   });
 }
