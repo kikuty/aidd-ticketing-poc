@@ -44,7 +44,13 @@ export function parseSelection(raw: string | undefined): ParseResult<Selection> 
   if (match === null) {
     return { ok: false, error: "M04" };
   }
-  return { ok: true, value: { performanceId: Number(match[1]), ticketTypeId: Number(match[2]) } };
+  const performanceId = Number(match[1]);
+  const ticketTypeId = Number(match[2]);
+  // 桁あふれした ID は、整数として正確に表せず入力と異なる値になるため受け付けない
+  if (!Number.isSafeInteger(performanceId) || !Number.isSafeInteger(ticketTypeId)) {
+    return { ok: false, error: "M04" };
+  }
+  return { ok: true, value: { performanceId, ticketTypeId } };
 }
 
 // 購入の可否を判定する。残席不足(M05)を同一公演の購入上限の超過(M06)より優先する。REQ-008、REQ-010
