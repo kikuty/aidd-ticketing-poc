@@ -53,3 +53,49 @@ test.describe("販売画面", () => {
     await expect(quantity).toHaveValue("2");
   });
 });
+
+// 選択と確認画面への遷移の E2E(テストケース一覧 6章)。購入は確定しないため、残席は変わらない
+const M05 = (n: number) => `残席が不足しているため購入できません。(残席:${n}枚)`;
+
+test.describe("販売画面の選択", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("ユーザーID").fill("user1");
+    await page.getByLabel("パスワード").fill("demo-pass-1");
+    await page.getByRole("button", { name: "ログイン" }).click();
+    await expect(page).toHaveURL(/\/sales$/);
+  });
+
+  async function choose(page: import("@playwright/test").Page, show: string, type: RegExp, quantity: string) {
+    await page.getByRole("group", { name: show }).getByLabel(type).check();
+    await page.getByLabel("枚数").selectOption(quantity);
+    await page.getByRole("button", { name: "確認へ進む" }).click();
+  }
+
+  test("TC-073 REQ-009-1 公演A の A席を1枚、4枚選んで確認へ進むと、確認画面が表示される", async ({ page }) => {
+    for (const quantity of ["1", "4"]) {
+      await page.goto("/sales");
+      await choose(page, "公演A", /A席/, quantity);
+
+      await expect(page).toHaveURL(/\/purchase\/confirm\/[A-Za-z0-9_-]{43}$/);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("購入内容の確認");
+    }
+  });
+
+  test("TC-075 TC-090 REQ-010-1 REQ-107-3 公演B の A席(残席3)を4枚、学生(残席1)を2枚選ぶと、販売画面に M05(残席:3枚)、M05(残席:1枚)が文字で表示される", async ({ page }) => {
+    await choose(page, "公演B", /A席/, "4");
+    await expect(page).toHaveURL(/\/sales$/);
+    await expect(page.getByRole("alert")).toContainText(M05(3));
+
+    await choose(page, "公演B", /学生/, "2");
+    await expect(page).toHaveURL(/\/sales$/);
+    await expect(page.getByRole("alert")).toContainText(M05(1));
+  });
+
+  test("TC-076 REQ-010-2 公演B の A席を3枚選ぶと、確認画面が表示される", async ({ page }) => {
+    await choose(page, "公演B", /A席/, "3");
+
+    await expect(page).toHaveURL(/\/purchase\/confirm\/[A-Za-z0-9_-]{43}$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("購入内容の確認");
+  });
+});

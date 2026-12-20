@@ -108,4 +108,25 @@ describe("セッションの管理(アーキテクチャ設計書 6章、ADR-000
     expect(store().load(cookie)).toBeNull();
     expect(rows()).toHaveLength(0);
   });
+  it("TC-088 メッセージ(ID と数値)を保存し、1回だけ取り出せる。値のないメッセージも扱える", () => {
+    const { session } = store().start();
+
+    store().setFlash(session, "M05", 3);
+    expect(store().takeFlash(session)).toEqual({ id: "M05", value: 3 });
+    expect(store().takeFlash(session)).toBeNull();
+
+    store().setFlash(session, "M03");
+    expect(store().takeFlash(session)).toEqual({ id: "M03", value: null });
+  });
+
+  it("メッセージは保存したセッションだけから取り出せ、後から保存したもので上書きする", () => {
+    const first = store().start().session;
+    const second = store().start().session;
+
+    store().setFlash(first, "M05", 3);
+    store().setFlash(first, "M06", 2);
+
+    expect(store().takeFlash(second)).toBeNull();
+    expect(store().takeFlash(first)).toEqual({ id: "M06", value: 2 });
+  });
 });
