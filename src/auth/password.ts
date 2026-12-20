@@ -7,6 +7,8 @@ const DIGEST = "sha256";
 export const DEFAULT_ITERATIONS = 600_000;
 const SALT_BYTES = 16; // 128ビット
 const KEY_BYTES = 32;
+// 照合で受け付ける反復回数の上限。node:crypto の上限(2^31-1)より十分小さく、既定値の約16倍
+const MAX_ITERATIONS = 10_000_000;
 
 // パスワードをハッシュ化する。反復回数は、テストでのみ小さくする(アーキテクチャ設計書 9章)
 export function hashPassword(password: string, iterations = DEFAULT_ITERATIONS): string {
@@ -26,11 +28,12 @@ export function verifyPassword(password: string, stored: string): boolean {
     return false;
   }
   const iterations = Number(iterationsText);
+  const salt = Buffer.from(saltText, "base64");
   const expected = Buffer.from(keyText, "base64");
-  if (!Number.isSafeInteger(iterations) || expected.length !== KEY_BYTES) {
+  if (iterations > MAX_ITERATIONS || salt.length !== SALT_BYTES || expected.length !== KEY_BYTES) {
     return false;
   }
-  const actual = pbkdf2Sync(password, Buffer.from(saltText, "base64"), iterations, KEY_BYTES, DIGEST);
+  const actual = pbkdf2Sync(password, salt, iterations, KEY_BYTES, DIGEST);
   // 比較にかかる時間から一致した位置を推測されないよう、一定時間で比較する
   return timingSafeEqual(actual, expected);
 }
