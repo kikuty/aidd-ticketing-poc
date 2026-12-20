@@ -21,10 +21,11 @@ erDiagram
   users |o--o{ sessions : "ログインする"
   shows ||--|{ ticket_types : "券種を持つ"
   ticket_types ||--o{ purchases : "購入される"
-  ticket_types |o--o{ sessions : "選択中"
+  sessions ||--o{ pending_purchases : "選択中"
+  ticket_types ||--o{ pending_purchases : "選択される"
 ```
 
-図の内容を文章で示す。1人の購入者は0件以上の購入と0件以上のセッションを持つ。1つの公演は1つ以上の券種を持つ。1つの券種は0件以上の購入を持つ。セッションは、ログイン前は購入者を持たない(匿名)。セッションは、確認画面の表示中は選択中の券種を1つ持つ。
+図の内容を文章で示す。1人の購入者は0件以上の購入と0件以上のセッションを持つ。1つの公演は1つ以上の券種を持つ。1つの券種は0件以上の購入を持つ。セッションは、ログイン前は購入者を持たない(匿名)。1つのセッションは、確認画面に表示する選択(pending_purchases)を0件以上持つ。1つの券種は0件以上の選択を持つ。
 
 ## 3. テーブル定義
 
@@ -90,21 +91,30 @@ erDiagram
 | csrf_token | TEXT | NOT NULL | CSRF トークン |
 | created_at | INTEGER | NOT NULL | 作成日時(UTC、ミリ秒) |
 | last_accessed_at | INTEGER | NOT NULL | 最終アクセス日時(UTC、ミリ秒)。5分の失効の判定に用いる |
-| pending_ticket_type_id | INTEGER | NULL 可、FK → ticket_types.id | 確認画面で選択中の券種 ID |
-| pending_quantity | INTEGER | NULL 可、CHECK (pending_quantity BETWEEN 1 AND 4) | 確認画面で選択中の枚数 |
-| pending_token | TEXT | NULL 可 | 選択中の購入トークン |
 | completed_token | TEXT | NULL 可 | 直近に確定した購入の購入トークン。完了画面の表示と二重送信の判定に用いる |
 | flash_code | TEXT | NULL 可 | 次の販売画面で表示するメッセージの ID(例:M05) |
 | flash_value | INTEGER | NULL 可 | メッセージに埋め込む数値(残席、購入済みの枚数) |
 
-pending_ticket_type_id、pending_quantity、pending_token は、3つとも値を持つか、3つとも NULL とする(CHECK 制約で強制する)。
-
 失効したセッションの行は、次にそのセッションでアクセスがあった時点で削除する。アクセスのないまま残った行は、初期化コマンドで削除する(PoC のため、定期的な削除は行わない)。
+
+### 3.6 pending_purchases(確認中の選択)
+
+販売画面で選び、確認画面に表示している選択を保存する。1つのセッションで複数の選択を保持できる(複数のタブで確認画面を開いた場合。アーキテクチャ設計書4章)。
+
+| 列 | 型 | 制約 | 意味 |
+|---|---|---|---|
+| purchase_token | TEXT | PK | 購入トークン(128ビットの乱数の16進数)。確定時に purchases.purchase_token へ引き継ぐ |
+| session_id_hash | TEXT | NOT NULL、FK → sessions.id_hash(ON DELETE CASCADE) | 選択したセッション |
+| ticket_type_id | INTEGER | NOT NULL、FK → ticket_types.id | 選択した券種 ID |
+| quantity | INTEGER | NOT NULL、CHECK (quantity BETWEEN 1 AND 4) | 選択した枚数 |
+| created_at | INTEGER | NOT NULL | 作成日時(UTC、ミリ秒) |
+
+行は、購入の確定、戻る、セッションの削除(ログアウト、失効)のいずれかで削除する。
 
 ## 4. 初期データと初期化
 
 - 初期データの正本は、要件定義書7章とする。実装では、7章の内容をそのまま定数として定義し、初期化コマンドと単体テストの両方から参照する。
-- 初期化コマンドは、1つのトランザクションで、sessions、purchases、ticket_types、shows、users の全行を削除し、初期データを登録する(REQ-023、REQ-024)。途中で失敗した場合はロールバックし、初期化前の状態を残す。
+- 初期化コマンドは、1つのトランザクションで、pending_purchases、sessions、purchases、ticket_types、shows、users の全行を削除し、初期データを登録する(REQ-023、REQ-024)。途中で失敗した場合はロールバックし、初期化前の状態を残す。
 - パスワードのハッシュ値は、初期化のたびに新しいソルトで計算する。
 
 ## 5. 主な問合せ
