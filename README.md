@@ -93,8 +93,8 @@ DS-930 の工程に沿って進めている(2026年12月時点)。
 |---|---|---|
 | 企画 | ✅ 完了 | [企画書](docs/planning/planning.md) |
 | 開発環境の構築 | ✅ 完了 | 設定ファイル一式、[設定ガイド](#設定ガイド) |
-| 要件定義 | ⏳ 次の工程 | 要求一覧、受入基準 |
-| 設計 | ⬜ 未着手 | 設計書、ADR |
+| 要件定義 | ✅ 完了 | [要件定義書](docs/requirements/requirements.md)、[受入基準](docs/requirements/acceptance-criteria.md) |
+| 設計 | ⏳ 次の工程 | 設計書、ADR |
 | Issue 分解 | ⬜ 未着手 | Issue |
 | 実装・テスト | ⬜ 未着手 | アプリケーション、テスト |
 
