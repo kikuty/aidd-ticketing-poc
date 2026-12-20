@@ -10,6 +10,7 @@ import { MESSAGES } from "./domain/messages.js";
 import { ErrorPage } from "./views/error.js";
 import { LoginPage } from "./views/login.js";
 import { SalesPage } from "./views/sales.js";
+import { APP_CSS } from "./views/styles.js";
 
 // アプリケーションが外部から受け取る依存関係(アーキテクチャ設計書 2.2)
 export interface AppDeps {
@@ -49,6 +50,9 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     c.set("loginId", user.loginId);
     await next();
   });
+
+  // 共通のスタイルシート。仮の実装:誤った応答(501)を返す
+  app.get("/static/app.css", (c) => c.body(APP_CSS, 501));
 
   // R1:ログイン状態に応じて、販売画面又はログイン画面へ移る
   app.get("/", (c) => c.redirect(sessions.load(getCookie(c, SESSION_COOKIE))?.userId == null ? "/login" : "/sales", 302));
