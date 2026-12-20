@@ -63,6 +63,23 @@ describe("DB の制約(データモデル 3章)", () => {
     );
   });
 
+  // コードレビューの指摘による追加:SQLite は INTEGER の列にも小数・文字列を保存できるため、型も制約で確かめる
+  it("整数でない枚数・金額・残席は登録・更新できない", () => {
+    const { db } = database;
+    expect(() => db.insert(purchases).values(purchase({ quantity: 2.5, totalPrice: 62500 })).run()).toThrow(
+      /CHECK constraint failed/,
+    );
+    expect(() => db.insert(purchases).values(purchase({ unitPrice: 0.5, quantity: 2, totalPrice: 1 })).run()).toThrow(
+      /CHECK constraint failed/,
+    );
+    expect(() => db.update(ticketTypes).set({ remaining: 1.5 }).where(eq(ticketTypes.id, 1)).run()).toThrow(
+      /CHECK constraint failed/,
+    );
+    expect(() => db.update(ticketTypes).set({ price: 0.5 }).where(eq(ticketTypes.id, 1)).run()).toThrow(
+      /CHECK constraint failed/,
+    );
+  });
+
   // 制約の確認に用いる正常なデータが登録できること(上記のテストが別の理由で失敗していないことの確認)
   it("制約を満たす購入は登録できる", () => {
     database.db.insert(purchases).values(purchase()).run();
