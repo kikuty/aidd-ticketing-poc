@@ -130,6 +130,39 @@ describe("テーブル定義書・ER 図の生成(企画書5章、データモ�
     expect(docs).toContain('  shows |o--o{ notes : "show_id"\n');
   });
 
+  // コードレビューでの指摘による追加:複数の列からなる主キー・一意制約・外部キーも漏らさず示す
+  it("複合主キー・表単位の一意制約・複数列の外部キーを、キーと制約・索引に示す", () => {
+    const seats: Snapshot = {
+      tables: {
+        seats: {
+          name: "seats",
+          columns: { show_id: column("show_id", "integer", true), seat_no: column("seat_no", "integer", true) },
+          indexes: {},
+          foreignKeys: {
+            seats_fk: {
+              name: "seats_fk",
+              tableFrom: "seats",
+              tableTo: "plans",
+              columnsFrom: ["show_id", "seat_no"],
+              columnsTo: ["show_id", "seat_no"],
+              onDelete: "no action",
+            },
+          },
+          checkConstraints: {},
+          compositePrimaryKeys: { seats_pk: { name: "seats_pk", columns: ["show_id", "seat_no"] } },
+          uniqueConstraints: { seats_unique: { name: "seats_unique", columns: ["seat_no", "show_id"] } },
+        },
+      },
+    };
+    const docs = renderDbDocs(seats, { seats: { label: "座席", columns: { show_id: "公演 ID", seat_no: "座席番号" } } }, source);
+
+    expect(docs).toContain("| show_id | INTEGER | NOT NULL | PK | 公演 ID |");
+    expect(docs).toContain("    integer seat_no PK, FK\n");
+    expect(docs).toContain("| seats_pk | PRIMARY KEY | (show_id, seat_no) |");
+    expect(docs).toContain("| seats_unique | UNIQUE | (seat_no, show_id) |");
+    expect(docs).toContain("| seats_fk | FOREIGN KEY | (show_id, seat_no) → plans(show_id, seat_no) |");
+  });
+
   it("説明のない表・列、又はスナップショットにない表・列の説明があれば、例外を出す", () => {
     const { notes, ...withoutNotes } = descriptions;
     const missingColumn: Descriptions = { ...descriptions, notes: { ...notes!, columns: { id: "メモ ID", show_id: "公演 ID" } } };
