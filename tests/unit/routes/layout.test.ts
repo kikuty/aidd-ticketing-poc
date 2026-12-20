@@ -60,6 +60,14 @@ describe("画面の共通部品(アーキテクチャ設計書 3章、7.3)", () 
     }
   });
 
+  it("各画面の HTML は <!DOCTYPE html> で始まる(ブラウザを標準モードで表示させる)", async () => {
+    const { cookie } = await login(t.app);
+
+    for (const html of [(await openLoginPage(t.app)).html, (await openSalesPage(t.app, cookie)).html]) {
+      expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    }
+  });
+
   it("GET /static/app.css は、ログインなしで CSS を返し、デザインの値(キーカラー #0017C1 等)を用いる", async () => {
     const res = await get(t.app, "/static/app.css");
     const css = (await res.text()).toLowerCase();
