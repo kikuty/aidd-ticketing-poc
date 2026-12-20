@@ -21,6 +21,10 @@ export function sessionCookie(res: Response): string | undefined {
   return /(?:^|,\s*)sid=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
 }
 
+export function get(app: TestApp["app"], path: string, cookie?: string) {
+  return app.request(path, { headers: cookie ? { cookie: `sid=${cookie}` } : {} });
+}
+
 export function postForm(app: TestApp["app"], path: string, form: Record<string, string>, cookie?: string) {
   return app.request(path, {
     method: "POST",
@@ -31,8 +35,22 @@ export function postForm(app: TestApp["app"], path: string, form: Record<string,
 
 // ログイン画面を開き、匿名のセッションの Cookie と、フォームに埋め込まれた CSRF トークンを得る
 export async function openLoginPage(app: TestApp["app"], cookie?: string) {
-  const res = await app.request("/login", { headers: cookie ? { cookie: `sid=${cookie}` } : {} });
+  const res = await get(app, "/login", cookie);
   const html = await res.text();
   const csrfToken = /name="csrfToken" value="([^"]+)"/.exec(html)?.[1] ?? "";
   return { res, html, cookie: sessionCookie(res) ?? cookie ?? "", csrfToken };
+}
+
+// ログインし、ログイン後のセッションの Cookie と、ログイン前の匿名のセッションの Cookie を返す
+export async function login(app: TestApp["app"], userId = "user1", password = "demo-pass-1") {
+  const page = await openLoginPage(app);
+  const res = await postForm(app, "/login", { userId, password, csrfToken: page.csrfToken }, page.cookie);
+  return { res, cookie: sessionCookie(res) ?? "", before: page.cookie };
+}
+
+// ログイン後の画面(販売画面)を開き、フォームに埋め込まれた CSRF トークンを得る
+export async function openSalesPage(app: TestApp["app"], cookie: string) {
+  const res = await get(app, "/sales", cookie);
+  const html = await res.text();
+  return { res, html, csrfToken: /name="csrfToken" value="([^"]+)"/.exec(html)?.[1] ?? "" };
 }
