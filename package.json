@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:init": "npm run build && node dist/db/init-cli.js"
   },
   "dependencies": {
     "@hono/node-server": "2.1.13",
