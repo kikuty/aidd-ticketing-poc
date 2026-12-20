@@ -1,4 +1,5 @@
 // 画面の共通部品(アーキテクチャ設計書 3章)。見た目は確定済みの画面案に従い、共通のスタイルシートで指定する
+import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 
 export interface LoginUser {
@@ -21,18 +22,22 @@ export function Brand() {
   );
 }
 
-// HTML の骨格。各画面は共通のスタイルシートだけを読み込む(style 属性・外部のフォントは使わない。7.3 の CSP による)
+// HTML の骨格。文書型を宣言し、ブラウザを標準モードで表示させる。
+// 各画面は共通のスタイルシートだけを読み込む(style 属性・外部のフォントは使わない。7.3 の CSP による)
 export function Document({ title, children }: { title: string; children?: Child }) {
   return (
-    <html lang="ja">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{`${title} - ${APP_NAME}`}</title>
-        <link rel="stylesheet" href="/static/app.css" />
-      </head>
-      <body>{children}</body>
-    </html>
+    <>
+      {raw("<!DOCTYPE html>")}
+      <html lang="ja">
+        <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <title>{`${title} - ${APP_NAME}`}</title>
+          <link rel="stylesheet" href="/static/app.css" />
+        </head>
+        <body>{children}</body>
+      </html>
+    </>
   );
 }
 
