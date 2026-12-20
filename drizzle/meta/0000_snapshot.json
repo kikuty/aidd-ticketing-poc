@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ecab6211-618e-43c7-9160-6124704c7090",
+  "id": "f54388d5-df59-4d31-b47b-c13a4c29d5e6",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "pending_purchases": {
@@ -77,7 +77,7 @@
       "checkConstraints": {
         "pending_purchases_quantity_check": {
           "name": "pending_purchases_quantity_check",
-          "value": "\"pending_purchases\".\"quantity\" BETWEEN 1 AND 4"
+          "value": "typeof(\"pending_purchases\".\"quantity\") = 'integer' AND \"pending_purchases\".\"quantity\" BETWEEN 1 AND 4"
         }
       }
     },
@@ -191,15 +191,15 @@
       "checkConstraints": {
         "purchases_quantity_check": {
           "name": "purchases_quantity_check",
-          "value": "\"purchases\".\"quantity\" BETWEEN 1 AND 4"
+          "value": "typeof(\"purchases\".\"quantity\") = 'integer' AND \"purchases\".\"quantity\" BETWEEN 1 AND 4"
         },
         "purchases_unit_price_check": {
           "name": "purchases_unit_price_check",
-          "value": "\"purchases\".\"unit_price\" >= 0"
+          "value": "typeof(\"purchases\".\"unit_price\") = 'integer' AND \"purchases\".\"unit_price\" >= 0"
         },
         "purchases_total_price_check": {
           "name": "purchases_total_price_check",
-          "value": "\"purchases\".\"total_price\" = \"purchases\".\"unit_price\" * \"purchases\".\"quantity\""
+          "value": "typeof(\"purchases\".\"total_price\") = 'integer' AND \"purchases\".\"total_price\" = \"purchases\".\"unit_price\" * \"purchases\".\"quantity\""
         }
       }
     },
@@ -413,11 +413,11 @@
       "checkConstraints": {
         "ticket_types_price_check": {
           "name": "ticket_types_price_check",
-          "value": "\"ticket_types\".\"price\" >= 0"
+          "value": "typeof(\"ticket_types\".\"price\") = 'integer' AND \"ticket_types\".\"price\" >= 0"
         },
         "ticket_types_remaining_check": {
           "name": "ticket_types_remaining_check",
-          "value": "\"ticket_types\".\"remaining\" >= 0"
+          "value": "typeof(\"ticket_types\".\"remaining\") = 'integer' AND \"ticket_types\".\"remaining\" >= 0"
         }
       }
     },

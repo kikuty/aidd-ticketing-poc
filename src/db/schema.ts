@@ -1,5 +1,6 @@
 // DB のスキーマ定義(データモデル 3章)。実装後は、本ファイルとマイグレーション(drizzle/)をデータモデルの正本とする
 // 識別子は INTEGER PRIMARY KEY、金額は円の整数、日時は UTC の UNIX 時間(ミリ秒)の整数とする
+// SQLite は INTEGER の列にも小数・文字列を保存できるため、枚数・金額・残席は typeof でも整数であることを確かめる
 import { sql } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 
@@ -33,8 +34,8 @@ export const ticketTypes = sqliteTable(
   (t) => [
     unique("ticket_types_show_name_unique").on(t.showId, t.name),
     unique("ticket_types_show_display_order_unique").on(t.showId, t.displayOrder),
-    check("ticket_types_price_check", sql`${t.price} >= 0`),
-    check("ticket_types_remaining_check", sql`${t.remaining} >= 0`),
+    check("ticket_types_price_check", sql`typeof(${t.price}) = 'integer' AND ${t.price} >= 0`),
+    check("ticket_types_remaining_check", sql`typeof(${t.remaining}) = 'integer' AND ${t.remaining} >= 0`),
   ],
 );
 
@@ -57,9 +58,12 @@ export const purchases = sqliteTable(
   },
   (t) => [
     index("purchases_user_purchased_at_idx").on(t.userId, t.purchasedAt),
-    check("purchases_quantity_check", sql`${t.quantity} BETWEEN 1 AND 4`),
-    check("purchases_unit_price_check", sql`${t.unitPrice} >= 0`),
-    check("purchases_total_price_check", sql`${t.totalPrice} = ${t.unitPrice} * ${t.quantity}`),
+    check("purchases_quantity_check", sql`typeof(${t.quantity}) = 'integer' AND ${t.quantity} BETWEEN 1 AND 4`),
+    check("purchases_unit_price_check", sql`typeof(${t.unitPrice}) = 'integer' AND ${t.unitPrice} >= 0`),
+    check(
+      "purchases_total_price_check",
+      sql`typeof(${t.totalPrice}) = 'integer' AND ${t.totalPrice} = ${t.unitPrice} * ${t.quantity}`,
+    ),
   ],
 );
 
@@ -89,5 +93,10 @@ export const pendingPurchases = sqliteTable(
     quantity: integer("quantity").notNull(),
     createdAt: integer("created_at").notNull(),
   },
-  (t) => [check("pending_purchases_quantity_check", sql`${t.quantity} BETWEEN 1 AND 4`)],
+  (t) => [
+    check(
+      "pending_purchases_quantity_check",
+      sql`typeof(${t.quantity}) = 'integer' AND ${t.quantity} BETWEEN 1 AND 4`,
+    ),
+  ],
 );
