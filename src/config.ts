@@ -5,7 +5,8 @@ export interface Config {
   port: number;
 }
 
-// Cookie の署名(HMAC-SHA256)の鍵の最小の長さ。ハッシュ関数の出力と同じ長さとする(アーキテクチャ設計書 6章)
+// Cookie の署名(HMAC-SHA256)の鍵の最小の長さ。ハッシュ関数の出力と同じ長さとする(アーキテクチャ設計書 6章)。
+// 鍵は暗号論的に安全な乱数から作る(例:node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))")
 const MIN_SECRET_BYTES = 32;
 
 // 設定が不正な場合は例外を出し、起動させない。例外のメッセージに秘密の値を含めない

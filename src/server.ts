@@ -1,10 +1,19 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
+import { loadConfig, type Config } from "./config.js";
 
-const port = Number(process.env.PORT ?? "3000");
+const log = (level: string, message: string, fields: Record<string, unknown> = {}) =>
+  console.log(JSON.stringify({ time: new Date().toISOString(), level, message, ...fields }));
 
-serve({ fetch: createApp().fetch, port }, (info) => {
-  console.log(
-    JSON.stringify({ time: new Date().toISOString(), level: "info", message: "server started", port: info.port }),
-  );
+// 設定が不正な場合(SESSION_SECRET が未設定又は32バイト未満等)は、起動せずに終了する(REQ-106)
+let config: Config;
+try {
+  config = loadConfig(process.env);
+} catch (error) {
+  log("error", error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
+
+serve({ fetch: createApp().fetch, port: config.port }, (info) => {
+  log("info", "server started", { port: info.port });
 });

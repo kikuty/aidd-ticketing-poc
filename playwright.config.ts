@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 3100;
@@ -19,7 +20,8 @@ export default defineConfig({
   webServer: {
     command: "npm run build && npm start",
     url: `http://localhost:${port}`,
-    env: { PORT: String(port) },
+    // SESSION_SECRET はリポジトリに値を置かず、実行のたびに乱数で生成する(REQ-106)
+    env: { PORT: String(port), SESSION_SECRET: randomBytes(32).toString("hex") },
     reuseExistingServer: !process.env.CI,
   },
 });
