@@ -103,18 +103,27 @@ export interface PendingPurchase {
   quantity: number;
 }
 
-// 当該セッションの選択として保存された購入トークンを探す。他のセッションのものは見つからない扱いとする(REQ-026)。
-// 仮の実装(テストの確認用):公演・券種の名前と単価は誤った値を返す
+// 当該セッションの選択として保存された購入トークンを探し、確認画面に表示する内容を返す。
+// 他のセッションのものは見つからない扱いとする(REQ-026)
 export function findPendingPurchase(db: Database["db"], sessionIdHash: string, purchaseToken: string): PendingPurchase | undefined {
-  const row = db
-    .select({ quantity: pendingPurchases.quantity })
+  return db
+    .select({
+      purchaseToken: pendingPurchases.purchaseToken,
+      showName: shows.name,
+      ticketTypeName: ticketTypes.name,
+      unitPrice: ticketTypes.price,
+      quantity: pendingPurchases.quantity,
+    })
     .from(pendingPurchases)
+    .innerJoin(ticketTypes, eq(pendingPurchases.ticketTypeId, ticketTypes.id))
+    .innerJoin(shows, eq(ticketTypes.showId, shows.id))
     .where(and(eq(pendingPurchases.purchaseToken, purchaseToken), eq(pendingPurchases.sessionIdHash, sessionIdHash)))
     .get();
-  return row && { purchaseToken, showName: "", ticketTypeName: "", unitPrice: 0, quantity: row.quantity };
 }
 
-// 仮の実装(テストの確認用)。何も破棄しない
+// 当該セッションの選択を破棄する(REQ-012)。他のセッションの選択は破棄しない(REQ-026)
 export function cancelPendingPurchase(db: Database["db"], sessionIdHash: string, purchaseToken: string): void {
-  void [db, sessionIdHash, purchaseToken];
+  db.delete(pendingPurchases)
+    .where(and(eq(pendingPurchases.purchaseToken, purchaseToken), eq(pendingPurchases.sessionIdHash, sessionIdHash)))
+    .run();
 }

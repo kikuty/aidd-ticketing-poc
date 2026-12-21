@@ -173,9 +173,10 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     return c.html(<ConfirmPage user={userOf(c)} purchase={pending} />);
   });
 
-  // R8:戻る。当該セッションの選択を破棄して販売画面へ移る(REQ-012)。仮の実装(テストの確認用)
-  app.post("/purchase/cancel", (c) => {
-    void cancelPendingPurchase;
+  // R8:戻る。当該セッションの選択を破棄して販売画面へ移る(REQ-012)
+  app.post("/purchase/cancel", async (c) => {
+    const form = await c.req.parseBody();
+    cancelPendingPurchase(db, c.get("session").idHash, formText(form.purchaseToken));
     return c.redirect("/sales", 303);
   });
 
