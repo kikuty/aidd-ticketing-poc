@@ -90,14 +90,16 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
   app.use("*", requireLogin);
 
   // Origin の確認と本文の上限による拒否。Origin の確認による 403 はエラー画面で示す。
-  // それ以外の例外の扱い(M11 のエラー画面、ログ)は Issue 9 で実装する
+  // 想定外の例外は、500 で M11 のエラー画面を表示し、例外の内容は画面に出さない(REQ-105)。ログの形式は Issue 9 で定める
   app.onError((error, c) => {
     if (error instanceof HTTPException && error.status === 403) {
       return c.req.method === "POST" && c.req.path === "/login" ? loginExpired(c) : c.html(<ErrorPage message={MESSAGES.M08} />, 403);
     }
     if (error instanceof HTTPException) return error.getResponse();
     console.error(error);
-    return c.text("Internal Server Error", 500);
+    // 認証の確認を通った後の例外では、ログイン中の画面(共通のヘッダー、販売画面へのリンク)で示す
+    const user = c.get("loginId") === undefined ? undefined : userOf(c);
+    return c.html(<ErrorPage message={MESSAGES.M11} user={user} />, 500);
   });
 
   // ログイン済みで存在しないパス(未ログインの場合は、上記の認証の確認でログイン画面へ移る)
