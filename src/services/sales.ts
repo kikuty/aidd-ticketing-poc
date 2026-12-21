@@ -134,10 +134,17 @@ export type CommitResult = { ok: true } | { ok: false; flash: Flash };
 
 // 購入を確定する(アーキテクチャ設計書 5章、ADR-0004)。確定した場合と、完了の記録と一致する(確定済みの)場合は ok とし、
 // 購入トークンが当該セッションの選択にも完了の記録にもない場合は M09 を返す
+export interface CommitHooks {
+  // 残席・購入済みの枚数を読み取った後、書き込む前に呼ぶ。同時実行のテストで、他の接続からの確定を割り込ませるために使う
+  afterRead?: () => void;
+}
+
 export function commitPurchase(
   db: Database["db"],
   input: { sessionIdHash: string; userId: number; purchaseToken: string; now: number },
+  hooks: CommitHooks = {},
 ): CommitResult {
+  void hooks; // 仮の実装
   const invalid: CommitResult = { ok: false, flash: { id: "M09", value: null } };
   const { sessionIdHash, purchaseToken } = input;
   if (!isPurchaseToken(purchaseToken)) return invalid;
