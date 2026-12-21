@@ -210,7 +210,7 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     return c.html(<CompletePage user={userOf(c)} />);
   });
 
-  // R11:購入履歴画面。仮の実装
+  // R11:購入履歴画面。ログイン中の購入者の購入だけを表示する(REQ-019、020)
   app.get("/history", (c) => c.html(<HistoryPage user={userOf(c)} rows={listPurchaseHistory(db, c.get("userId"))} />));
 
   return app;
