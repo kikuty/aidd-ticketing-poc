@@ -9,10 +9,10 @@ export interface Config {
 // 鍵は暗号論的に安全な乱数から作る(例:node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))")
 const MIN_SECRET_BYTES = 32;
 
-// Strict-Transport-Security を付けるか(アーキテクチャ設計書 2.3)。仮の実装
+// Strict-Transport-Security を付けるか(アーキテクチャ設計書 2.3)。公開環境で HSTS_ENABLED=true とした場合だけ有効にする。
+// 設定の誤りで localhost に付かないよう、値は小文字の true だけを受け付ける
 export function isHstsEnabled(env: Record<string, string | undefined>): boolean {
-  void env;
-  return false;
+  return env.HSTS_ENABLED === "true";
 }
 
 // 設定が不正な場合は例外を出し、起動させない。例外のメッセージに秘密の値を含めない

@@ -2,7 +2,7 @@ import { serve } from "@hono/node-server";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { createApp } from "./app.js";
-import { loadConfig, type Config } from "./config.js";
+import { isHstsEnabled, loadConfig, type Config } from "./config.js";
 import { openDatabase } from "./db/client.js";
 
 const log = (level: string, message: string, fields: Record<string, unknown> = {}) =>
@@ -21,7 +21,7 @@ try {
 const databasePath = resolve(config.databasePath);
 mkdirSync(dirname(databasePath), { recursive: true });
 const { db } = openDatabase(databasePath);
-const app = createApp({ db, secret: config.sessionSecret, now: Date.now });
+const app = createApp({ db, secret: config.sessionSecret, now: Date.now, hsts: isHstsEnabled(process.env) });
 
 serve({ fetch: app.fetch, port: config.port }, (info) => {
   log("info", "server started", { port: info.port });

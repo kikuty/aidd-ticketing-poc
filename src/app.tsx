@@ -10,6 +10,7 @@ import { createSessionStore, isValidCsrfToken, type Session } from "./auth/sessi
 import type { Database } from "./db/client.js";
 import { users } from "./db/schema.js";
 import { MESSAGES, messageText } from "./domain/messages.js";
+import { requestLog, writeStdout } from "./http/log.js";
 import { BODY_LIMIT_BYTES, securityHeaders } from "./http/security.js";
 import { cancelPendingPurchase, commitPurchase, createPendingPurchase, findPendingPurchase, listShows } from "./services/sales.js";
 import { listPurchaseHistory } from "./services/history.js";
@@ -53,7 +54,7 @@ function setSessionCookie(c: Context<Env>, value: string) {
 
 const formText = (value: unknown) => (typeof value === "string" ? value : "");
 
-export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
+export function createApp({ db, secret, now, iterations, writeLog = writeStdout, hsts = false }: AppDeps): Hono<Env> {
   const app = new Hono<Env>();
   const sessions = createSessionStore({ db, secret, now });
   const authenticate = createAuthenticator(db, iterations);
@@ -70,8 +71,9 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
   };
   const userOf = (c: Context<Env>): LoginUser => ({ loginId: c.get("loginId"), csrfToken: c.get("session").csrfToken });
 
-  // 共通の処理は、応答ヘッダー → 本文の上限 → Origin の確認 → 認証の確認 → CSRF トークンの確認の順に行う
-  app.use("*", securityHeaders);
+  // 共通の処理は、ログ → 応答ヘッダー → 本文の上限 → Origin の確認 → 認証の確認 → CSRF トークンの確認の順に行う
+  app.use("*", requestLog(writeLog, now));
+  app.use("*", securityHeaders({ hsts }));
   app.use("*", bodyLimit({ maxSize: BODY_LIMIT_BYTES }));
   // Origin 又は Sec-Fetch-Site が自身のオリジンでないフォームの送信を拒否する(6章 CSRF、REQ-103)
   app.use("*", csrf());
@@ -96,13 +98,12 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
   app.use("*", requireLogin);
 
   // Origin の確認と本文の上限による拒否。Origin の確認による 403 はエラー画面で示す。
-  // 想定外の例外は、500 で M11 のエラー画面を表示し、例外の内容は画面に出さない(REQ-105)。ログの形式は Issue 9 で定める
+  // 想定外の例外は、500 で M11 のエラー画面を表示し、例外の内容は画面に出さない(REQ-105)。ログは requestLog で出力する
   app.onError((error, c) => {
     if (error instanceof HTTPException && error.status === 403) {
       return c.req.method === "POST" && c.req.path === "/login" ? loginExpired(c) : c.html(<ErrorPage message={MESSAGES.M08} />, 403);
     }
     if (error instanceof HTTPException) return error.getResponse();
-    console.error(error);
     // 認証の確認を通った後の例外では、ログイン中の画面(共通のヘッダー、販売画面へのリンク)で示す
     const user = c.get("loginId") === undefined ? undefined : userOf(c);
     return c.html(<ErrorPage message={MESSAGES.M11} user={user} />, 500);
