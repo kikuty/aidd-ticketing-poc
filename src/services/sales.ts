@@ -95,15 +95,26 @@ export function createPendingPurchase(
   return { ok: true, purchaseToken };
 }
 
-// 当該セッションの選択として保存された購入トークンを探す。他のセッションのものは見つからない扱いとする(REQ-026)
-export function findPendingPurchase(
-  db: Database["db"],
-  sessionIdHash: string,
-  purchaseToken: string,
-): { ticketTypeId: number; quantity: number } | undefined {
-  return db
-    .select({ ticketTypeId: pendingPurchases.ticketTypeId, quantity: pendingPurchases.quantity })
+export interface PendingPurchase {
+  purchaseToken: string;
+  showName: string;
+  ticketTypeName: string;
+  unitPrice: number;
+  quantity: number;
+}
+
+// 当該セッションの選択として保存された購入トークンを探す。他のセッションのものは見つからない扱いとする(REQ-026)。
+// 仮の実装(テストの確認用):公演・券種の名前と単価は誤った値を返す
+export function findPendingPurchase(db: Database["db"], sessionIdHash: string, purchaseToken: string): PendingPurchase | undefined {
+  const row = db
+    .select({ quantity: pendingPurchases.quantity })
     .from(pendingPurchases)
     .where(and(eq(pendingPurchases.purchaseToken, purchaseToken), eq(pendingPurchases.sessionIdHash, sessionIdHash)))
     .get();
+  return row && { purchaseToken, showName: "", ticketTypeName: "", unitPrice: 0, quantity: row.quantity };
+}
+
+// 仮の実装(テストの確認用)。何も破棄しない
+export function cancelPendingPurchase(db: Database["db"], sessionIdHash: string, purchaseToken: string): void {
+  void [db, sessionIdHash, purchaseToken];
 }
