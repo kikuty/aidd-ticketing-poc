@@ -12,7 +12,7 @@ export function createTestApp() {
   const database = openDatabase(":memory:");
   initializeDatabase(database.db, { iterations: TEST_ITERATIONS });
   const clock = { now: 1_797_000_000_000 };
-  const app = createApp({ db: database.db, secret: TEST_SECRET, now: () => clock.now, iterations: TEST_ITERATIONS });
+  const app = createApp({ db: database.db, secret: TEST_SECRET, now: () => clock.now, iterations: TEST_ITERATIONS, writeLog: () => undefined });
   return { database, app, clock };
 }
 
