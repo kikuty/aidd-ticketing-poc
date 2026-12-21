@@ -69,8 +69,9 @@ export function checkPurchasable(input: {
   return { ok: true };
 }
 
-// 購入トークンの形式を確かめる。仮の実装(テストの確認用)
+const PURCHASE_TOKEN = /^[0-9a-f]{32}$/;
+
+// 購入トークンの形式(128ビットの乱数の16進数。データモデル 3.6)を確かめる。外部から受け取る値をシステムの境界で検証する
 export function isPurchaseToken(value: string): boolean {
-  void value;
-  return false;
+  return PURCHASE_TOKEN.test(value);
 }
