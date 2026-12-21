@@ -92,4 +92,14 @@ describe("確認画面と戻る(アーキテクチャ設計書 3章、4章 R7・
     expect(t.database.db.select().from(pendingPurchases).all()).toHaveLength(1);
     expect((await get(t.app, location, other.cookie)).status).toBe(200);
   });
+
+  it("REQ-103 CSRF トークンが正しくない戻るは、403 で選択を破棄しない", async () => {
+    const { cookie } = await login(t.app);
+    const { purchaseToken } = await openConfirm(cookie, "1-1", "1");
+
+    const res = await postForm(t.app, "/purchase/cancel", { purchaseToken, csrfToken: "x" }, cookie);
+
+    expect(res.status).toBe(403);
+    expect(t.database.db.select().from(pendingPurchases).all()).toHaveLength(1);
+  });
 });

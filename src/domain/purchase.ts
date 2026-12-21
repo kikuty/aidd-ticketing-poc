@@ -68,3 +68,9 @@ export function checkPurchasable(input: {
   }
   return { ok: true };
 }
+
+// 購入トークンの形式を確かめる。仮の実装(テストの確認用)
+export function isPurchaseToken(value: string): boolean {
+  void value;
+  return false;
+}
