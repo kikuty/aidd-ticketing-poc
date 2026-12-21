@@ -20,7 +20,7 @@ export interface Session {
 }
 
 // 販売画面へ戻すときに、セッションに保存して1回だけ表示するメッセージ(アーキテクチャ設計書 4章 R5・R6)
-const FLASH_IDS = ["M03", "M04", "M05", "M06"] as const;
+const FLASH_IDS = ["M03", "M04", "M05", "M06", "M09"] as const;
 export type FlashId = (typeof FLASH_IDS)[number];
 const isFlashId = (value: string | null): value is FlashId => FLASH_IDS.some((id) => id === value);
 export interface Flash {
@@ -98,6 +98,17 @@ export function createSessionStore({ db, secret, now }: SessionStoreDeps) {
     // 販売画面へ戻すときのメッセージを保存する。後から保存したもので上書きする
     setFlash(session: Session, id: FlashId, value: number | null = null): void {
       db.update(sessions).set({ flashCode: id, flashValue: value }).where(byHash(session.idHash)).run();
+    },
+
+    // 完了の記録(直近に確定した購入の購入トークン)があるかを確かめる(4章 R10)
+    hasCompleted(session: Session): boolean {
+      const row = db.select({ token: sessions.completedToken }).from(sessions).where(byHash(session.idHash)).get();
+      return row?.token != null;
+    },
+
+    // 完了の記録を消去する(4章 R5)
+    clearCompleted(session: Session): void {
+      db.update(sessions).set({ completedToken: null }).where(byHash(session.idHash)).run();
     },
 
     // 保存したメッセージを取り出して消去する(1回だけ表示する。TC-088)

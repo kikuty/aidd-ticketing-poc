@@ -3,8 +3,8 @@ import { randomBytes } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { Flash } from "../auth/session.js";
 import type { Database } from "../db/client.js";
-import { pendingPurchases, purchases, shows, ticketTypes } from "../db/schema.js";
-import { checkPurchasable, isPurchaseToken, parseQuantity, parseSelection } from "../domain/purchase.js";
+import { pendingPurchases, purchases, sessions, shows, ticketTypes } from "../db/schema.js";
+import { calcTotal, checkPurchasable, isPurchaseToken, parseQuantity, parseSelection } from "../domain/purchase.js";
 
 export interface SalesTicketType {
   id: number;
@@ -128,4 +128,58 @@ export function cancelPendingPurchase(db: Database["db"], sessionIdHash: string,
   db.delete(pendingPurchases)
     .where(and(eq(pendingPurchases.purchaseToken, purchaseToken), eq(pendingPurchases.sessionIdHash, sessionIdHash)))
     .run();
+}
+
+export type CommitResult = { ok: true } | { ok: false; flash: Flash };
+
+// 購入を確定する(アーキテクチャ設計書 5章、ADR-0004)。確定した場合と、完了の記録と一致する(確定済みの)場合は ok とし、
+// 購入トークンが当該セッションの選択にも完了の記録にもない場合は M09 を返す
+export function commitPurchase(
+  db: Database["db"],
+  input: { sessionIdHash: string; userId: number; purchaseToken: string; now: number },
+): CommitResult {
+  const invalid: CommitResult = { ok: false, flash: { id: "M09", value: null } };
+  const { sessionIdHash, purchaseToken } = input;
+  if (!isPurchaseToken(purchaseToken)) return invalid;
+
+  // 読み取りから書き込みまでを1つのトランザクションとし、開始時に書き込みのロックを取る(BEGIN IMMEDIATE)
+  return db.transaction(
+    (tx): CommitResult => {
+      // 「購入を確定する」の連打や、完了後の再送は、確定せずに完了とする(REQ-016)
+      const session = tx.select({ completedToken: sessions.completedToken }).from(sessions).where(eq(sessions.idHash, sessionIdHash)).get();
+      if (session?.completedToken === purchaseToken) return { ok: true };
+
+      // 1. 当該セッションの選択として保存された購入トークンであることを確かめ、券種・枚数・単価を取り出す(REQ-026)
+      const pending = tx
+        .select({ ticketTypeId: pendingPurchases.ticketTypeId, quantity: pendingPurchases.quantity, unitPrice: ticketTypes.price })
+        .from(pendingPurchases)
+        .innerJoin(ticketTypes, eq(pendingPurchases.ticketTypeId, ticketTypes.id))
+        .where(and(eq(pendingPurchases.purchaseToken, purchaseToken), eq(pendingPurchases.sessionIdHash, sessionIdHash)))
+        .get();
+      if (!pending) return invalid;
+
+      // 2・3. 残席を減らす(確定時の残席・購入上限の再確認は、Issue 7 の3つ目の PR で追加する)
+      tx.update(ticketTypes)
+        .set({ remaining: sql`${ticketTypes.remaining} - ${pending.quantity}` })
+        .where(eq(ticketTypes.id, pending.ticketTypeId))
+        .run();
+      // 4. 購入を記録する。購入トークンの一意制約により、同じ購入を二重に記録しない(REQ-016)
+      tx.insert(purchases)
+        .values({
+          userId: input.userId,
+          ticketTypeId: pending.ticketTypeId,
+          quantity: pending.quantity,
+          unitPrice: pending.unitPrice,
+          totalPrice: calcTotal(pending.unitPrice, pending.quantity),
+          purchasedAt: input.now,
+          purchaseToken,
+        })
+        .run();
+      // 5. 選択を破棄し、セッションに完了の記録を保存する
+      tx.delete(pendingPurchases).where(eq(pendingPurchases.purchaseToken, purchaseToken)).run();
+      tx.update(sessions).set({ completedToken: purchaseToken }).where(eq(sessions.idHash, sessionIdHash)).run();
+      return { ok: true };
+    },
+    { behavior: "immediate" },
+  );
 }
