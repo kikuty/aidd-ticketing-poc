@@ -12,9 +12,11 @@ import { users } from "./db/schema.js";
 import { MESSAGES, messageText } from "./domain/messages.js";
 import { BODY_LIMIT_BYTES, securityHeaders } from "./http/security.js";
 import { cancelPendingPurchase, commitPurchase, createPendingPurchase, findPendingPurchase, listShows } from "./services/sales.js";
+import { listPurchaseHistory } from "./services/history.js";
 import { CompletePage } from "./views/complete.js";
 import { ConfirmPage } from "./views/confirm.js";
 import { ErrorPage } from "./views/error.js";
+import { HistoryPage } from "./views/history.js";
 import type { LoginUser } from "./views/layout.js";
 import { LoginPage } from "./views/login.js";
 import { SalesPage } from "./views/sales.js";
@@ -207,6 +209,9 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     if (!sessions.hasCompleted(c.get("session"))) return c.redirect("/sales", 302);
     return c.html(<CompletePage user={userOf(c)} />);
   });
+
+  // R11:購入履歴画面。ログイン中の購入者の購入だけを表示する(REQ-019、020)
+  app.get("/history", (c) => c.html(<HistoryPage user={userOf(c)} rows={listPurchaseHistory(db, c.get("userId"))} />));
 
   return app;
 }
