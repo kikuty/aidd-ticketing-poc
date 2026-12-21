@@ -87,7 +87,8 @@ export function createPendingPurchase(
     return { ok: false, flash: { id: check.error, value } };
   }
 
-  const purchaseToken = randomBytes(32).toString("base64url");
+  // 購入トークンは 128 ビットの乱数の16進数とする(データモデル 3.6)
+  const purchaseToken = randomBytes(16).toString("hex");
   db.insert(pendingPurchases)
     .values({ purchaseToken, sessionIdHash: input.sessionIdHash, ticketTypeId, quantity: quantity.value, createdAt: input.now })
     .run();

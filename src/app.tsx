@@ -140,7 +140,8 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     return c.redirect("/login", 303);
   });
 
-  // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する。保存したメッセージは1回だけ表示する
+  // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する。保存したメッセージは1回だけ表示する。
+  // 完了の記録の消去は、完了の記録を作る Issue 7 で実装する
   app.get("/sales", (c) => {
     const flash = sessions.takeFlash(c.get("session"));
     const message = flash ? messageText(flash.id, flash.value) : undefined;
