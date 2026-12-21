@@ -77,7 +77,7 @@ test.describe("販売画面の選択", () => {
       await page.goto("/sales");
       await choose(page, "公演A", /A席/, quantity);
 
-      await expect(page).toHaveURL(/\/purchase\/confirm\/[A-Za-z0-9_-]{43}$/);
+      await expect(page).toHaveURL(/\/purchase\/confirm\/[0-9a-f]{32}$/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("購入内容の確認");
     }
   });
@@ -95,7 +95,7 @@ test.describe("販売画面の選択", () => {
   test("TC-076 REQ-010-2 公演B の A席を3枚選ぶと、確認画面が表示される", async ({ page }) => {
     await choose(page, "公演B", /A席/, "3");
 
-    await expect(page).toHaveURL(/\/purchase\/confirm\/[A-Za-z0-9_-]{43}$/);
+    await expect(page).toHaveURL(/\/purchase\/confirm\/[0-9a-f]{32}$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("購入内容の確認");
   });
 });

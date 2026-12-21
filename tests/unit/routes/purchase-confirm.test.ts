@@ -9,8 +9,8 @@ const M04 = "選択の内容が正しくありません。もう一度選んで�
 const M05 = (n: number) => `残席が不足しているため購入できません。(残席:${n}枚)`;
 const M06 = (n: number) => `1つの公演で購入できるのは4枚までです。(購入済み:${n}枚)`;
 const ALL_MESSAGES = /公演・券種と枚数を選んでください|選択の内容が正しくありません|残席が不足しているため|1つの公演で購入できるのは4枚までです。\(/;
-// 購入トークンは 32 バイトの乱数を base64url で表した 43 文字(アーキテクチャ設計書 4章、ADR-0004)
-const CONFIRM_URL = /^\/purchase\/confirm\/[A-Za-z0-9_-]{43}$/;
+// 購入トークンは 128 ビットの乱数の16進数(32文字。データモデル 3.6)
+const CONFIRM_URL = /^\/purchase\/confirm\/[0-9a-f]{32}$/;
 
 describe("選択と確認画面への遷移(アーキテクチャ設計書 4章 R5〜R7)", () => {
   let t: TestApp;
@@ -172,7 +172,7 @@ describe("選択と確認画面への遷移(アーキテクチャ設計書 4章 
   it("TC-085 REQ-026-1 存在しない購入トークンで確認画面を開くと、販売画面へ移る", async () => {
     const { cookie } = await login(t.app);
 
-    for (const token of ["no-such-token", "A".repeat(43)]) {
+    for (const token of ["no-such-token", "0".repeat(32)]) {
       const res = await get(t.app, `/purchase/confirm/${token}`, cookie);
       expect(res.status).toBe(302);
       expect(res.headers.get("location")).toBe("/sales");
