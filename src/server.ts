@@ -21,8 +21,10 @@ try {
 const databasePath = resolve(config.databasePath);
 mkdirSync(dirname(databasePath), { recursive: true });
 const { db } = openDatabase(databasePath);
-const app = createApp({ db, secret: config.sessionSecret, now: Date.now, hsts: isHstsEnabled(process.env) });
+const hsts = isHstsEnabled(process.env);
+const app = createApp({ db, secret: config.sessionSecret, now: Date.now, hsts });
 
+// HSTS の有効・無効を起動時に出力し、公開環境での設定の誤り(HSTS_ENABLED=1 等)に気付けるようにする
 serve({ fetch: app.fetch, port: config.port }, (info) => {
-  log("info", "server started", { port: info.port });
+  log("info", "server started", { port: info.port, hsts });
 });
