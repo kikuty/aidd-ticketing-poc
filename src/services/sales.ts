@@ -129,3 +129,16 @@ export function cancelPendingPurchase(db: Database["db"], sessionIdHash: string,
     .where(and(eq(pendingPurchases.purchaseToken, purchaseToken), eq(pendingPurchases.sessionIdHash, sessionIdHash)))
     .run();
 }
+
+export type CommitResult = { ok: true } | { ok: false; flash: Flash };
+
+// 購入を確定する(アーキテクチャ設計書 5章、ADR-0004)。確定した場合と、完了の記録と一致する(確定済みの)場合は ok とし、
+// 購入トークンが当該セッションの選択にも完了の記録にもない場合は M09 を返す
+export function commitPurchase(
+  db: Database["db"],
+  input: { sessionIdHash: string; userId: number; purchaseToken: string; now: number },
+): CommitResult {
+  void db;
+  void input;
+  return { ok: true }; // 仮の実装
+}

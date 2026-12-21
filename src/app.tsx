@@ -11,7 +11,8 @@ import type { Database } from "./db/client.js";
 import { users } from "./db/schema.js";
 import { MESSAGES, messageText } from "./domain/messages.js";
 import { BODY_LIMIT_BYTES, securityHeaders } from "./http/security.js";
-import { cancelPendingPurchase, createPendingPurchase, findPendingPurchase, listShows } from "./services/sales.js";
+import { cancelPendingPurchase, commitPurchase, createPendingPurchase, findPendingPurchase, listShows } from "./services/sales.js";
+import { CompletePage } from "./views/complete.js";
 import { ConfirmPage } from "./views/confirm.js";
 import { ErrorPage } from "./views/error.js";
 import type { LoginUser } from "./views/layout.js";
@@ -179,6 +180,17 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     cancelPendingPurchase(db, c.get("session").idHash, formText(form.purchaseToken));
     return c.redirect("/sales", 303);
   });
+
+  // R9:購入の確定(5章)。仮の実装
+  app.post("/purchase/commit", async (c) => {
+    const form = await c.req.parseBody();
+    const session = c.get("session");
+    commitPurchase(db, { sessionIdHash: session.idHash, userId: c.get("userId"), purchaseToken: formText(form.purchaseToken), now: now() });
+    return c.redirect("/purchase/complete", 303);
+  });
+
+  // R10:完了画面。仮の実装
+  app.get("/purchase/complete", (c) => c.html(<CompletePage user={userOf(c)} />));
 
   return app;
 }
