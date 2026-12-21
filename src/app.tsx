@@ -30,6 +30,10 @@ export interface AppDeps {
   now: () => number;
   // パスワードハッシュの反復回数。テストでのみ小さくする(アーキテクチャ設計書 9章)
   iterations?: number;
+  // ログの1行(JSON)の出力先。既定は標準出力。テストでは差し替えて出力を調べる(7.4)
+  writeLog?: (line: string) => void;
+  // Strict-Transport-Security を付けるか。公開環境でのみ有効にする(2.3)
+  hsts?: boolean;
 }
 
 const SESSION_COOKIE = "sid";
