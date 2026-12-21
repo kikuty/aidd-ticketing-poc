@@ -102,13 +102,13 @@ export function createSessionStore({ db, secret, now }: SessionStoreDeps) {
 
     // 完了の記録(直近に確定した購入の購入トークン)があるかを確かめる(4章 R10)
     hasCompleted(session: Session): boolean {
-      void session;
-      return true; // 仮の実装
+      const row = db.select({ token: sessions.completedToken }).from(sessions).where(byHash(session.idHash)).get();
+      return row?.token != null;
     },
 
     // 完了の記録を消去する(4章 R5)
     clearCompleted(session: Session): void {
-      void session; // 仮の実装
+      db.update(sessions).set({ completedToken: null }).where(byHash(session.idHash)).run();
     },
 
     // 保存したメッセージを取り出して消去する(1回だけ表示する。TC-088)

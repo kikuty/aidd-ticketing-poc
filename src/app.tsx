@@ -141,10 +141,12 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     return c.redirect("/login", 303);
   });
 
-  // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する。保存したメッセージは1回だけ表示する。
-  // 完了の記録の消去は、完了の記録を作る Issue 7 で実装する
+  // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する。保存したメッセージは1回だけ表示し、
+  // 完了の記録を消去する(以後、完了画面は表示しない)
   app.get("/sales", (c) => {
-    const flash = sessions.takeFlash(c.get("session"));
+    const session = c.get("session");
+    sessions.clearCompleted(session);
+    const flash = sessions.takeFlash(session);
     const message = flash ? messageText(flash.id, flash.value) : undefined;
     return c.html(<SalesPage user={userOf(c)} shows={listShows(db)} message={message} />);
   });
@@ -181,16 +183,28 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     return c.redirect("/sales", 303);
   });
 
-  // R9:購入の確定(5章)。仮の実装
+  // R9:購入の確定(5章)。確定した場合と確定済みの場合は完了画面へ、購入トークンが無効な場合は M09 を保存して販売画面へ移る
   app.post("/purchase/commit", async (c) => {
     const form = await c.req.parseBody();
     const session = c.get("session");
-    commitPurchase(db, { sessionIdHash: session.idHash, userId: c.get("userId"), purchaseToken: formText(form.purchaseToken), now: now() });
+    const result = commitPurchase(db, {
+      sessionIdHash: session.idHash,
+      userId: c.get("userId"),
+      purchaseToken: formText(form.purchaseToken),
+      now: now(),
+    });
+    if (!result.ok) {
+      sessions.setFlash(session, result.flash.id, result.flash.value);
+      return c.redirect("/sales", 303);
+    }
     return c.redirect("/purchase/complete", 303);
   });
 
-  // R10:完了画面。仮の実装
-  app.get("/purchase/complete", (c) => c.html(<CompletePage user={userOf(c)} />));
+  // R10:完了画面。当該セッションに完了の記録がない場合は販売画面へ移る(REQ-026)
+  app.get("/purchase/complete", (c) => {
+    if (!sessions.hasCompleted(c.get("session"))) return c.redirect("/sales", 302);
+    return c.html(<CompletePage user={userOf(c)} />);
+  });
 
   return app;
 }

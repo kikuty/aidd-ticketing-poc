@@ -65,5 +65,6 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .content .actions form{margin:0;flex:1 1 160px;display:flex;flex-direction:row;gap:0}
 .actions .button{flex:1}
 .button-secondary{border:1px solid var(--key);background:#fff;color:var(--key)}
+.done-icon{width:72px;height:72px;border-radius:50%;background:#e6f5ec;display:flex;align-items:center;justify-content:center}
 .button-secondary:hover{background:#e8f1fe;color:var(--key)}
 `;
