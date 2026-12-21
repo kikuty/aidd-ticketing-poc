@@ -6,6 +6,8 @@ const port = 3100;
 export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: !!process.env.CI,
+  // 購入を確定するテストは、実行中のサーバと共有する DB を初期データの状態に戻すため、1つのワーカーで順に実行する
+  workers: 1,
   reporter: "list",
   use: {
     baseURL: `http://localhost:${port}`,
