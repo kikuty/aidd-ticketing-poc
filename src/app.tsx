@@ -9,9 +9,10 @@ import { createAuthenticator } from "./auth/login.js";
 import { createSessionStore, isValidCsrfToken, type Session } from "./auth/session.js";
 import type { Database } from "./db/client.js";
 import { users } from "./db/schema.js";
-import { MESSAGES } from "./domain/messages.js";
+import { MESSAGES, messageText } from "./domain/messages.js";
 import { BODY_LIMIT_BYTES, securityHeaders } from "./http/security.js";
-import { listShows } from "./services/sales.js";
+import { createPendingPurchase, findPendingPurchase, listShows } from "./services/sales.js";
+import { ConfirmPage } from "./views/confirm.js";
 import { ErrorPage } from "./views/error.js";
 import type { LoginUser } from "./views/layout.js";
 import { LoginPage } from "./views/login.js";
@@ -31,7 +32,7 @@ export interface AppDeps {
 const SESSION_COOKIE = "sid";
 
 // 認証の確認を通ったリクエストで、ルートが参照するログイン中のセッションとユーザーID
-type Env = { Variables: { session: Session; loginId: string } };
+type Env = { Variables: { session: Session; userId: number; loginId: string } };
 
 // 未ログインで通すルート(メソッドとパス)。これ以外は認証を要する(4章 R1〜R3、共通のスタイルシート)
 const PUBLIC_ROUTES = new Set(["GET /", "GET /login", "POST /login", "GET /static/app.css"]);
@@ -49,7 +50,7 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
   const app = new Hono<Env>();
   const sessions = createSessionStore({ db, secret, now });
   const authenticate = createAuthenticator(db, iterations);
-  const findUser = (id: number) => db.select({ loginId: users.loginId }).from(users).where(eq(users.id, id)).get();
+  const findUser = (id: number) => db.select({ id: users.id, loginId: users.loginId }).from(users).where(eq(users.id, id)).get();
 
   // ログインの CSRF の確認(トークン又は Origin)に失敗した場合は、新しい匿名のセッションでログイン画面に M08 を表示し、
   // もう一度入力すればログインできるようにする(6章)
@@ -78,6 +79,7 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     const user = session?.userId == null ? undefined : findUser(session.userId);
     if (!session || !user) return c.redirect("/login", method === "GET" ? 302 : 303);
     c.set("session", session);
+    c.set("userId", user.id);
     c.set("loginId", user.loginId);
     if (!SAFE_METHODS.has(method) && !isValidCsrfToken(session, formText((await c.req.parseBody()).csrfToken))) {
       return c.html(<ErrorPage message={MESSAGES.M08} user={userOf(c)} />, 403);
@@ -138,8 +140,38 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
     return c.redirect("/login", 303);
   });
 
-  // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する
-  app.get("/sales", (c) => c.html(<SalesPage user={userOf(c)} shows={listShows(db)} />));
+  // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する。保存したメッセージは1回だけ表示する。
+  // 完了の記録の消去は、完了の記録を作る Issue 7 で実装する
+  app.get("/sales", (c) => {
+    const flash = sessions.takeFlash(c.get("session"));
+    const message = flash ? messageText(flash.id, flash.value) : undefined;
+    return c.html(<SalesPage user={userOf(c)} shows={listShows(db)} message={message} />);
+  });
+
+  // R6:選択。購入できる場合は選択を購入トークンとともに保存して確認画面へ、できない場合はメッセージを保存して販売画面へ移る
+  app.post("/purchase/confirm", async (c) => {
+    const form = await c.req.parseBody();
+    const session = c.get("session");
+    const result = createPendingPurchase(db, {
+      sessionIdHash: session.idHash,
+      userId: c.get("userId"),
+      selection: formText(form.selection),
+      quantity: formText(form.quantity),
+      now: now(),
+    });
+    if (!result.ok) {
+      sessions.setFlash(session, result.flash.id, result.flash.value);
+      return c.redirect("/sales", 303);
+    }
+    return c.redirect(`/purchase/confirm/${result.purchaseToken}`, 303);
+  });
+
+  // R7:確認画面。当該セッションの選択として保存された購入トークンでない場合は販売画面へ移る(REQ-026)
+  app.get("/purchase/confirm/:token", (c) => {
+    const pending = findPendingPurchase(db, c.get("session").idHash, c.req.param("token"));
+    if (!pending) return c.redirect("/sales", 302);
+    return c.html(<ConfirmPage user={userOf(c)} />);
+  });
 
   return app;
 }
