@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calcTotal,
   checkPurchasable,
+  isPurchaseToken,
   parseQuantity,
   parseSelection,
 } from "../../../src/domain/purchase.js";
@@ -124,5 +125,14 @@ describe("購入の可否", () => {
       error: "M05",
       remaining: 1,
     });
+  });
+});
+
+describe("購入トークンの形式", () => {
+  it("REQ-022 128ビットの乱数の16進数(小文字32文字)だけを購入トークンとして受け付ける(データモデル 3.6)", () => {
+    expect(isPurchaseToken("0123456789abcdef0123456789abcdef")).toBe(true);
+    for (const value of ["", "no-such-token", "0123456789ABCDEF0123456789ABCDEF", "0".repeat(31), "0".repeat(33), `${"0".repeat(31)}g`]) {
+      expect(isPurchaseToken(value)).toBe(false);
+    }
   });
 });

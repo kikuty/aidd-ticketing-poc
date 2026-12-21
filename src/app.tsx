@@ -11,7 +11,7 @@ import type { Database } from "./db/client.js";
 import { users } from "./db/schema.js";
 import { MESSAGES, messageText } from "./domain/messages.js";
 import { BODY_LIMIT_BYTES, securityHeaders } from "./http/security.js";
-import { createPendingPurchase, findPendingPurchase, listShows } from "./services/sales.js";
+import { cancelPendingPurchase, createPendingPurchase, findPendingPurchase, listShows } from "./services/sales.js";
 import { ConfirmPage } from "./views/confirm.js";
 import { ErrorPage } from "./views/error.js";
 import type { LoginUser } from "./views/layout.js";
@@ -170,7 +170,14 @@ export function createApp({ db, secret, now, iterations }: AppDeps): Hono<Env> {
   app.get("/purchase/confirm/:token", (c) => {
     const pending = findPendingPurchase(db, c.get("session").idHash, c.req.param("token"));
     if (!pending) return c.redirect("/sales", 302);
-    return c.html(<ConfirmPage user={userOf(c)} />);
+    return c.html(<ConfirmPage user={userOf(c)} purchase={pending} />);
+  });
+
+  // R8:戻る。当該セッションの選択を破棄して販売画面へ移る(REQ-012)
+  app.post("/purchase/cancel", async (c) => {
+    const form = await c.req.parseBody();
+    cancelPendingPurchase(db, c.get("session").idHash, formText(form.purchaseToken));
+    return c.redirect("/sales", 303);
   });
 
   return app;

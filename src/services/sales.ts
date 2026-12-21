@@ -4,7 +4,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import type { Flash } from "../auth/session.js";
 import type { Database } from "../db/client.js";
 import { pendingPurchases, purchases, shows, ticketTypes } from "../db/schema.js";
-import { checkPurchasable, parseQuantity, parseSelection } from "../domain/purchase.js";
+import { checkPurchasable, isPurchaseToken, parseQuantity, parseSelection } from "../domain/purchase.js";
 
 export interface SalesTicketType {
   id: number;
@@ -95,15 +95,37 @@ export function createPendingPurchase(
   return { ok: true, purchaseToken };
 }
 
-// 当該セッションの選択として保存された購入トークンを探す。他のセッションのものは見つからない扱いとする(REQ-026)
-export function findPendingPurchase(
-  db: Database["db"],
-  sessionIdHash: string,
-  purchaseToken: string,
-): { ticketTypeId: number; quantity: number } | undefined {
+export interface PendingPurchase {
+  purchaseToken: string;
+  showName: string;
+  ticketTypeName: string;
+  unitPrice: number;
+  quantity: number;
+}
+
+// 当該セッションの選択として保存された購入トークンを探し、確認画面に表示する内容を返す。
+// 他のセッションのものは見つからない扱いとする(REQ-026)
+export function findPendingPurchase(db: Database["db"], sessionIdHash: string, purchaseToken: string): PendingPurchase | undefined {
+  if (!isPurchaseToken(purchaseToken)) return undefined;
   return db
-    .select({ ticketTypeId: pendingPurchases.ticketTypeId, quantity: pendingPurchases.quantity })
+    .select({
+      purchaseToken: pendingPurchases.purchaseToken,
+      showName: shows.name,
+      ticketTypeName: ticketTypes.name,
+      unitPrice: ticketTypes.price,
+      quantity: pendingPurchases.quantity,
+    })
     .from(pendingPurchases)
+    .innerJoin(ticketTypes, eq(pendingPurchases.ticketTypeId, ticketTypes.id))
+    .innerJoin(shows, eq(ticketTypes.showId, shows.id))
     .where(and(eq(pendingPurchases.purchaseToken, purchaseToken), eq(pendingPurchases.sessionIdHash, sessionIdHash)))
     .get();
+}
+
+// 当該セッションの選択を破棄する(REQ-012)。他のセッションの選択は破棄しない(REQ-026)
+export function cancelPendingPurchase(db: Database["db"], sessionIdHash: string, purchaseToken: string): void {
+  if (!isPurchaseToken(purchaseToken)) return;
+  db.delete(pendingPurchases)
+    .where(and(eq(pendingPurchases.purchaseToken, purchaseToken), eq(pendingPurchases.sessionIdHash, sessionIdHash)))
+    .run();
 }
