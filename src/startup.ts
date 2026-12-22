@@ -1,5 +1,5 @@
 // サーバの起動時の処理(src/server.ts から呼ぶ)。テストできるよう、標準出力への記録は引数で受け取る
-import { openDatabase, type Database } from "./db/client.js";
+import type { Database } from "./db/client.js";
 
 export type StartupLog = (level: string, message: string, fields?: Record<string, unknown>) => void;
 

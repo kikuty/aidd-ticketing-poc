@@ -17,7 +17,7 @@ describe("起動時の DB のエラー(REQ-110、アーキテクチャ設計書 
   });
 
   it("REQ-110 DB のファイルの場所にディレクトリを指定すると、エラーを1件記録し、DB を返さない。記録に例外のメッセージ・パスを含めない", () => {
-    const logs: { level: string; message: string; fields?: Record<string, unknown> }[] = [];
+    const logs: { level: string; message: string; fields: Record<string, unknown> | undefined }[] = [];
 
     const result = openServerDatabase(dir, (level, message, fields) => logs.push({ level, message, fields }));
 
