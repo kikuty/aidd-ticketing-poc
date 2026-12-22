@@ -19,7 +19,10 @@ ENV NODE_ENV=production \
     DATABASE_PATH=/app/data/app.db
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# 実行時に不要な npm・corepack は、依存関係のインストールの後に削除する(npm が同梱するパッケージの脆弱性を持ち込まない)
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+              /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /app/dist ./dist
 COPY drizzle ./drizzle
 # DB ファイルの置き場所だけを、実行する利用者(node、非 root)が書き込めるようにする
