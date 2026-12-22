@@ -60,8 +60,8 @@ export function createApp({ db, secret, now, iterations, writeLog = writeStdout,
   const authenticate = createAuthenticator(db, iterations);
   const findUser = (id: number) => db.select({ id: users.id, loginId: users.loginId }).from(users).where(eq(users.id, id)).get();
 
-  // ログインの CSRF の確認(トークン又は Origin)に失敗した場合は、新しい匿名のセッションでログイン画面に M08 を表示し、
-  // もう一度入力すればログインできるようにする(6章)
+  // ログインの CSRF トークンの照合に失敗した場合は、新しい匿名のセッションでログイン画面に M08 を表示し、
+  // もう一度入力すればログインできるようにする(6章)。Origin の確認の失敗は onError でエラー画面を表示する
   // ログイン中に、ログイン前に開いた古いフォームを送信した場合は、ログイン中のセッションを残して販売画面へ移す(#54 A1)
   const loginExpired = (c: Context<Env>) => {
     const old = sessions.load(getCookie(c, SESSION_COOKIE));

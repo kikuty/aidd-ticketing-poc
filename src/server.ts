@@ -1,6 +1,5 @@
 import { serve } from "@hono/node-server";
-import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { createApp } from "./app.js";
 import { isHstsEnabled, loadConfig, type Config } from "./config.js";
 import { openServerDatabase } from "./startup.js";
@@ -19,7 +18,6 @@ try {
 
 // DB を開き、未適用のマイグレーションを適用する(アーキテクチャ設計書 9章)
 const databasePath = resolve(config.databasePath);
-mkdirSync(dirname(databasePath), { recursive: true });
 const database = openServerDatabase(databasePath, log);
 if (!database) process.exit(1);
 const { db } = database;
