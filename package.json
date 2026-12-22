@@ -15,6 +15,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:mutation": "stryker run",
     "db:init": "npm run build && node dist/db/init-cli.js",
     "db:docs": "npm run build && node dist/db/docs-cli.js"
   },
@@ -26,6 +27,8 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
@@ -38,6 +41,9 @@
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "0.25.12"
+    },
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.19"
     }
   }
 }

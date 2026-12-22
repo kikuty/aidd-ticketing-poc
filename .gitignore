@@ -7,3 +7,5 @@ playwright-report/
 *.db-journal
 .env
 .env.*
+.stryker-tmp/
+reports/

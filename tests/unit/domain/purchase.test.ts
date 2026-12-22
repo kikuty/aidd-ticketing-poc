@@ -136,3 +136,10 @@ describe("購入トークンの形式", () => {
     }
   });
 });
+
+// ミューテーションテストで検出できなかった変異への対応(Issue #25)
+describe("選択の ID の桁数", () => {
+  it("REQ-022-2 2桁以上の ID を含む選択 \"12-34\" は有効", () => {
+    expect(parseSelection("12-34")).toEqual({ ok: true, value: { performanceId: 12, ticketTypeId: 34 } });
+  });
+});

@@ -63,3 +63,14 @@ describe("パスワードのハッシュ化(ADR-0003)", () => {
     expect(verifyPassword("demo-pass-1", stored)).toBe(false);
   });
 });
+
+// ミューテーションテストで検出できなかった変異への対応(Issue #25)
+describe("保存された反復回数の形式(ADR-0003)", () => {
+  it("REQ-101 反復回数の前後に数字以外の文字がある保存値との照合は、例外を出さずに失敗する", () => {
+    const [, iterations, salt, digest] = hashPassword("demo-pass-1", 1000).split("$");
+
+    for (const broken of [`x${iterations}`, `${iterations}x`]) {
+      expect(verifyPassword("demo-pass-1", `pbkdf2_sha256$${broken}$${salt}$${digest}`)).toBe(false);
+    }
+  });
+});
