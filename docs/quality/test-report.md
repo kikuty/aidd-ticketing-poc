@@ -122,13 +122,53 @@ npm run test -- --coverage(@vitest/coverage-v8)による。閾値は vitest.conf
 
 ### 5.1 準備
 
-1. Node.js 26 と Chromium 系のブラウザ(Microsoft Edge 又は Google Chrome)を用意する。
-2. リポジトリの main を取得し、`npm ci` を実行する。
-3. セッションの署名鍵を作り、環境変数 SESSION_SECRET に設定する。値は記録しない。
-   - 鍵の作成:`node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`
-   - PowerShell での設定:`$env:SESSION_SECRET = "<作成した値>"`
-4. `npm run db:init` で DB を初期化し、`npm start` で起動する。
-5. ブラウザで http://localhost:3000/login を開く(Cookie に Secure を付けるため、localhost 以外の HTTP では動作しない)。
+手動のテストと模擬操作は、リポジトリ所有者の Windows の PC で、アプリケーションを手元で起動して行う。コマンドはすべて PowerShell に入力する。
+
+**(1) 必要なソフトウェアを入れる(初回だけ)**
+
+| ソフトウェア | 入手先 | 確認のコマンド |
+|---|---|---|
+| Node.js 26 | https://nodejs.org/ から Windows Installer(.msi)の v26 を入手して実行する | `node -v`(v26 で始まる値が表示される) |
+| Git for Windows | https://git-scm.com/ から入手して実行する(設定は既定のままでよい) | `git --version` |
+| ブラウザ | Microsoft Edge(Windows に標準で入っている。Google Chrome でもよい) | ― |
+
+**(2) PowerShell を開き、ソースコードを取得する(初回だけ)**
+
+スタートメニューで「PowerShell」と入力し、「Windows PowerShell」を開いて、次を1行ずつ入力する。
+
+```powershell
+cd $HOME
+git clone https://github.com/kikuty/aidd-ticketing-poc.git
+cd aidd-ticketing-poc
+npm ci
+```
+
+`npm ci` は依存関係を node_modules フォルダに入れる(数分かかる)。2回目以降は、`cd $HOME\aidd-ticketing-poc` でフォルダへ移り、`git pull` で最新にしてから `npm ci` を実行する。
+
+**(3) セッションの署名鍵を設定し、DB を初期化して起動する(毎回)**
+
+同じ PowerShell の窓で、次を1行ずつ入力する。
+
+```powershell
+$env:SESSION_SECRET = node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+npm run db:init
+npm start
+```
+
+- 1行目は、乱数から署名鍵を作り、この窓の中だけで有効な環境変数に設定する。値は画面に表示されず、記録する必要もない。窓を閉じると消えるため、新しい窓では再び入力する。
+- 2行目は、ビルドの後、DB(data\app.db)を初期データの状態に戻す。「DB を初期データの状態に戻しました」と表示されれば成功である。
+- 3行目でアプリケーションが起動し、`"message":"server started"` を含む行が表示される。テストの間、この窓は閉じない。
+- 起動時に Windows のファイアウォールの確認が表示された場合は、「キャンセル」でよい(同じ PC のブラウザからの接続には影響しない)。
+- 「EADDRINUSE」と表示された場合は、ポート 3000 が使われている。`$env:PORT = "3001"` を入力してから `npm start` をやり直し、以下の URL の 3000 を 3001 に読み替える。
+
+**(4) ブラウザで開く**
+
+Edge のアドレス欄に http://localhost:3000/login を入力する。ログイン画面が表示されれば準備は完了である。Cookie に Secure 属性を付けるため、localhost 以外のアドレス(PC の IP アドレス等)で開くとログインできない。
+
+**(5) 終了とやり直し**
+
+- アプリケーションを止めるには、起動した PowerShell の窓で Ctrl+C を押す。
+- テストの間に購入したデータを消すには、止めた後に `npm run db:init` を実行し、再び `npm start` で起動する。各テスト(5.2 の各行、6章の模擬操作)の前に、この手順で初期データに戻す。
 
 ### 5.2 手順と結果
 
@@ -153,7 +193,7 @@ npm run test -- --coverage(@vitest/coverage-v8)による。閾値は vitest.conf
 ### 6.2 実施者と観察者
 
 - 実施者:開発に関わっていない第三者とする。個人情報を記録しないため、氏名は記録せず、開発への関与がないことと、システム開発の経験の有無だけを記録する。
-- 観察者:リポジトリ所有者。5.1 の手順でアプリケーションを起動し、ログイン画面を開いた状態で実施者に渡す。
+- 観察者:リポジトリ所有者。5.1 の手順で DB を初期データに戻してからアプリケーションを起動し、ログイン画面を開いた状態で PC を実施者に渡す。
 
 ### 6.3 結果
 
