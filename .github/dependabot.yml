@@ -8,3 +8,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # Dockerfile のベースイメージ(ダイジェストで固定)を更新する
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

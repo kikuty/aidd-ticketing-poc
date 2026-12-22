@@ -1,0 +1,14 @@
+# イメージに含めないもの。秘密の値(.env 等)、ローカルの DB、生成物、テストの結果を除く
+.git
+.github
+.claude
+.env*
+node_modules
+data
+dist
+coverage
+test-results
+playwright-report
+tests
+docs
+*.md
