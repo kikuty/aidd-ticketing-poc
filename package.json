@@ -1,6 +1,6 @@
 {
   "name": "aidd-ticketing-poc",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "DS-930 に沿った AI 駆動開発の検証用の、架空のチケット発券システム",
   "license": "MIT",
