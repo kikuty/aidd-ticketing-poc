@@ -106,6 +106,12 @@ export function createSessionStore({ db, secret, now }: SessionStoreDeps) {
       return row?.token != null;
     },
 
+    // 表示していないメッセージがあるかを確かめる(#54 A2)
+    hasFlash(session: Session): boolean {
+      const row = db.select({ id: sessions.flashCode }).from(sessions).where(byHash(session.idHash)).get();
+      return row?.id != null;
+    },
+
     // 完了の記録を消去する(4章 R5)
     clearCompleted(session: Session): void {
       db.update(sessions).set({ completedToken: null }).where(byHash(session.idHash)).run();
