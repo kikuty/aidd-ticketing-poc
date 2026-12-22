@@ -13,6 +13,7 @@
 - 道具:Stryker(@stryker-mutator/core、@stryker-mutator/vitest-runner 10.2.0)。設定は stryker.config.json
 - 対象:ドメインの関数(src/domain/purchase.ts、format.ts)、購入の確定(src/services/sales.ts)、認証・セッション(src/auth/login.ts、password.ts、session.ts)
 - 実行:npm run test:mutation(手元で実行する。3分程度かかるため、CI の必須チェックには入れない)
+- 結果の確認:実行後に reports/mutation/index.html(変異ごとの結果)と reports/mutation/mutation.json が作られる。いずれもリポジトリには含めない
 - 目安:ミューテーションスコア(検出した変異の割合)80%以上
 
 ## 2. 結果
