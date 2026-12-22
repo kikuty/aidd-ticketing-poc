@@ -1,9 +1,8 @@
 import { serve } from "@hono/node-server";
-import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { createApp } from "./app.js";
 import { isHstsEnabled, loadConfig, type Config } from "./config.js";
-import { openDatabase } from "./db/client.js";
+import { openServerDatabase } from "./startup.js";
 
 const log = (level: string, message: string, fields: Record<string, unknown> = {}) =>
   console.log(JSON.stringify({ time: new Date().toISOString(), level, message, ...fields }));
@@ -19,8 +18,9 @@ try {
 
 // DB を開き、未適用のマイグレーションを適用する(アーキテクチャ設計書 9章)
 const databasePath = resolve(config.databasePath);
-mkdirSync(dirname(databasePath), { recursive: true });
-const { db } = openDatabase(databasePath);
+const database = openServerDatabase(databasePath, log);
+if (!database) process.exit(1);
+const { db } = database;
 const hsts = isHstsEnabled(process.env);
 const app = createApp({ db, secret: config.sessionSecret, now: Date.now, hsts });
 
