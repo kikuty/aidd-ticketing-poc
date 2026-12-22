@@ -140,10 +140,10 @@ npm run test -- --coverage(@vitest/coverage-v8)による。閾値は vitest.conf
 cd $HOME
 git clone https://github.com/kikuty/aidd-ticketing-poc.git
 cd aidd-ticketing-poc
-npm ci
+npm ci --ignore-scripts
 ```
 
-`npm ci` は依存関係を node_modules フォルダに入れる(数分かかる)。2回目以降は、`cd $HOME\aidd-ticketing-poc` でフォルダへ移り、`git pull` で最新にしてから `npm ci` を実行する。
+`npm ci` は依存関係を node_modules フォルダに入れる(数分かかる)。`--ignore-scripts` は、依存関係のインストール時のスクリプトを実行しない指定である。これがないと、Windows では better-sqlite3 のコンパイル(Python と C++ のコンパイラが必要)が始まり、失敗する。better-sqlite3 は Windows 用のビルド済みのファイルを同梱しているため、コンパイルは不要である(Dockerfile と同じ扱い)。2回目以降は、`cd $HOME\aidd-ticketing-poc` でフォルダへ移り、`git pull` で最新にしてから `npm ci --ignore-scripts` を実行する。
 
 **(3) セッションの署名鍵を設定し、DB を初期化して起動する(毎回)**
 
