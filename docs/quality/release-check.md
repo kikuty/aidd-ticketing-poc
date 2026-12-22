@@ -27,9 +27,9 @@
 
 | スキャン | 方法 | 結果 |
 |---|---|---|
-| SAST | CodeQL(既定の設定。javascript-typescript、actions)。必須の確認(Require code scanning results)とし、プルリクエストごとに実行 | main の最新(5d74cf6)で成功。未対応の警告:(Security タブで確認して記入) |
-| シークレットスキャン | Secret scanning、Push protection | 有効。未対応の警告:(記入) |
-| 依存関係のスキャン | dependency-review(必須の確認)、Dependabot alerts、npm audit | dependency-review は全プルリクエストで成功。npm audit は0件(2026年12月22日)。Dependabot alerts の未対応:(記入) |
+| SAST | CodeQL(既定の設定。javascript-typescript、actions)。必須の確認(Require code scanning results)とし、プルリクエストごとに実行 | main の最新(5d74cf6)で成功。未対応の警告0件(2026年12月22日、リポジトリ所有者が Security タブで確認) |
+| シークレットスキャン | Secret scanning、Push protection | 有効。未対応の警告0件(同上) |
+| 依存関係のスキャン | dependency-review(必須の確認)、Dependabot alerts、npm audit | dependency-review は全プルリクエストで成功。npm audit は0件(2026年12月22日)。Dependabot alerts の未対応0件(同上) |
 | コンテナのスキャン | Trivy(修正版のある HIGH 以上で失敗) | main の最新で成功。#50 で、ベースイメージの npm に同梱された tar の HIGH 22件を検出し、実行時に不要な npm を削除して解消した |
 
 ## 5. プルリクエストごとのレビューの指摘と対応
@@ -77,7 +77,7 @@ DS-930 2.4 B の項目をそのまま示す。「状況」は、済・該当な�
 
 | 項目 | 状況 | 根拠 |
 |---|---|---|
-| SAST で検出された問題を修正した(修正しない場合は、リスク及び対応方針を記載し、承認を得た上で Issue に記録した) | (4章の結果で記入) | |
+| SAST で検出された問題を修正した(修正しない場合は、リスク及び対応方針を記載し、承認を得た上で Issue に記録した) | 済 | CodeQL の未対応の警告は0件(4章)。AI を用いたスキャン(/security-review)の指摘は、各プルリクエストで対応した |
 | セキュリティ要件がある場合、セキュリティレビュアーの承認を得た | (判定で記入) | セキュリティ要件(REQ-101〜106、110)がある。本 PoC ではリポジトリ所有者がセキュリティレビュアーを兼ね、/security-review と Codex の結果を確認した |
 
 ### ④ ユーザビリティ・アクセシビリティ
