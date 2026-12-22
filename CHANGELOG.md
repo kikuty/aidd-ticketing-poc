@@ -2,6 +2,16 @@
 
 本リポジトリの版ごとの変更点を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に、版の付け方は [セマンティック バージョニング](https://semver.org/lang/ja/) に従う。各版の詳細はリリースノート(docs/release/)を参照する。
 
+## [未リリース]
+
+### 追加
+
+- README に、開発実績のインフォグラフィック(開発実績、AI にできたこと、主な画面と遷移)を追加(#61)
+
+### 変更
+
+- README の完了前の表現(技術スタックの「予定」等)を、v1.0.0 のリリース後の表現に更新(#61)
+
 ## [1.0.0] - 2026-12-22
 
 最初のリリース。[リリースノート](docs/release/release-notes-v1.0.0.md)(コンテナイメージのダイジェスト等の登録の記録は 3章)
@@ -25,4 +35,5 @@
 
 - 開発用の依存関係(drizzle-kit が内部で使う esbuild)の中程度の脆弱性を、置き換えにより解消(#32)
 
+[未リリース]: https://github.com/kikuty/aidd-ticketing-poc/compare/v1.0.0...main
 [1.0.0]: https://github.com/kikuty/aidd-ticketing-poc/releases/tag/v1.0.0
