@@ -130,3 +130,32 @@ describe("セッションの管理(アーキテクチャ設計書 6章、ADR-000
     expect(store().takeFlash(first)).toEqual({ id: "M06", value: 2 });
   });
 });
+
+// ミューテーションテストで検出できなかった変異への対応(Issue #25)
+describe("セッションの Cookie の形式と完了の記録(アーキテクチャ設計書 6章)", () => {
+  let database: Database;
+  const now = 1_797_000_000_000;
+  const store = () => createSessionStore({ db: database.db, secret: SECRET, now: () => now });
+
+  beforeEach(() => {
+    database = openDatabase(":memory:");
+  });
+
+  afterEach(() => {
+    database.sqlite.close();
+  });
+
+  it("REQ-102 正しい Cookie の値の前に文字を加えた値は、セッションとして読み込まない", () => {
+    const { cookie } = store().start();
+
+    expect(store().load(cookie)).not.toBeNull();
+    expect(store().load(`x${cookie}`)).toBeNull();
+  });
+
+  it("REQ-016 削除されたセッションには、完了の記録がないとする", () => {
+    const { session } = store().start();
+    store().destroy(session);
+
+    expect(store().hasCompleted(session)).toBe(false);
+  });
+});
