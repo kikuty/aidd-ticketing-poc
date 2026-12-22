@@ -15,6 +15,19 @@ describe("ログの補助(アーキテクチャ設計書 7.4)", () => {
     expect(frames.every((line) => line.startsWith("at "))).toBe(true);
   });
 
+  it("REQ-110 作成後にメッセージを書き換えた例外でも、元のメッセージをスタックトレースに含めない。呼出しの位置の行がなければ空", () => {
+    const error = new Error("Failed query: select secret-value-456");
+    void error.stack;
+    error.message = "changed";
+
+    expect(stackFrames(error).length).toBeGreaterThan(0);
+    expect(stackFrames(error).join("\n")).not.toContain("secret-value-456");
+
+    const noFrames = new Error("x");
+    noFrames.stack = "Other: secret-value-789";
+    expect(stackFrames(noFrames)).toEqual([]);
+  });
+
   it("REQ-110 例外でない値には、スタックトレースを返さない", () => {
     expect(stackFrames("text")).toEqual([]);
   });
