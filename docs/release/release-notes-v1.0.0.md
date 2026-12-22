@@ -52,6 +52,7 @@ docker exec ticketing node dist/db/init-cli.js
 - 起動時に、DB のマイグレーションを自動で適用する。
 - 初期データ(利用者・公演・券種)は、2行目のコマンドで登録する。このコマンドは DB を初期データの状態に戻すため、購入の記録はすべて消える。
 - Cookie に常に Secure 属性を付けるため、ブラウザからは http://localhost:3000 で開くか、TLS を終端する仕組みの背後に置く(アーキテクチャ設計書 2.3)。
+- コンテナを使わずに起動する場合は、Node.js 26 で `npm ci --ignore-scripts`、`npm run build`、`npm run db:init`、`npm start` の順に実行する(手順の詳細は[テスト結果の記録](../quality/test-report.md) 5.1)。
 - ログは標準出力に1行1件の JSON で出力する。起動できない場合も1行の JSON を出力し、終了コード1で終了する。
 
 ### 2.4 データの移行
