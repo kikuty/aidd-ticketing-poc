@@ -146,6 +146,7 @@ Cookie の Secure 属性は環境によらず常に付け、環境変数によ�
 | CSRF | セッションごとに CSRF トークン(256ビットの乱数)を発行し、状態を変更するフォーム(R3、R4、R6、R8、R9)に hidden 項目として埋め込み、送信時に照合する。ログイン後の GET 以外のリクエストは、ルートの処理の前に共通の処理で照合する。あわせて、Origin ヘッダ又は Sec-Fetch-Site ヘッダが自身のオリジンを示さないリクエストを拒否する(Hono の csrf ミドルウェア)。TLS を外部で終端する構成では Origin がリクエストの URL と一致せず、また Referrer-Policy: no-referrer の下ではフォームの送信の Origin が null になるため、Chromium が付ける Sec-Fetch-Site: same-origin により同一オリジンと判定する(対応ブラウザは Chromium のみ。REQ-108) | REQ-103 |
 | CSRF の確認の失敗 | 403。ログイン(R3)の場合は、新しい匿名のセッションでログイン画面を表示し、M08 を表示する。それ以外は M08 のエラー画面 | REQ-103 |
 | SESSION_SECRET | 環境変数から読み込む。未設定又は32バイト未満の場合は起動しない | REQ-106 |
+| HSTS_ENABLED | 公開環境で true(小文字)とした場合だけ Strict-Transport-Security を付ける(2.3)。それ以外の値は無効とし、有効・無効を起動時のログに出力する | REQ-102 |
 
 ## 7. 表示・応答の共通事項
 
