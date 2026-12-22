@@ -27,5 +27,6 @@ RUN mkdir -p /app/data && chown node:node /app/data
 USER node
 EXPOSE 3000
 # SESSION_SECRET は起動時に環境変数で与える(イメージに含めない。REQ-106)。
+# Cookie に常に Secure を付けるため、ブラウザからは localhost で開くか、TLS を終端するプラットフォーム等の背後に置く(2.3)。
 # 初期データ(利用者・公演)の登録は、起動後に node dist/db/init-cli.js で行う
 CMD ["node", "dist/server.js"]

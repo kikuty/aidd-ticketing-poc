@@ -141,7 +141,7 @@ DS-930 2.3.6 ③ 表32 を転記し、本 PoC の実現方法の列を加えた�
 | シークレットスキャン | gitleaks・GitHub Advanced Security | 必須 | Secret scanning、Push protection(リポジトリ設定で常時有効)【実機】 |
 | 依存関係脆弱性スキャン | Dependabot・Trivy・Snyk | 必須 | Dependabot alerts、dependency-review-action(必須チェック) |
 | コードカバレッジ計測 | Istanbul・pytest-cov・JaCoCo | 必須 | Vitest のカバレッジ(Istanbul または V8)(必須チェック。当面は計測のみとし、しきい値は実装工程で定める) |
-| コンテナイメージスキャン | Trivy・Grype | 推奨(コンテナ利用時) | Trivy(CD のワークフロー cd.yml で、Docker イメージのビルド後、GitHub Container Registry への登録前に実行する。修正版のある HIGH 以上の脆弱性で失敗させる。プルリクエストでも実行する) |
+| コンテナイメージスキャン | Trivy・Grype | 推奨(コンテナ利用時) | Trivy(CD のワークフロー cd.yml で、Docker イメージのビルド後、GitHub Container Registry への登録前に実行する。修正版のある HIGH 以上の脆弱性で失敗させる。プルリクエストでも実行する。Trivy のイメージは Dependabot の対象外のため、リリースの前に手動で更新する) |
 | IaC セキュリティスキャン | Checkov・tfsec | 推奨(IaC 利用時) | 対象外(IaC を利用しないため) |
 
 ### 2.5 マージ前のセキュリティチェック
