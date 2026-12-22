@@ -69,4 +69,18 @@ docker exec ticketing node dist/db/init-cli.js
 
 ## 3. 登録の記録
 
-(タグの付与と登録の後に記入する。イメージのダイジェスト、CD の実行、起動の確認の結果)
+| 項目 | 内容 |
+|---|---|
+| タグ | v1.0.0(コミット 3f3d5c9) |
+| イメージ | ghcr.io/kikuty/aidd-ticketing-poc:v1.0.0 |
+| ダイジェスト | sha256:2c3ab25598ca75c316b91c7a5e0b9f28ee56506c4aae533acc9d3c002f9dfe21 |
+| CD の実行 | [run 51083984528](https://github.com/kikuty/aidd-ticketing-poc/actions/runs/51083984528)(2026年12月22日) |
+| 起動の確認 | 登録の前に、同じイメージを起動し、GET /login が 200 でログイン画面を返し、非 root(利用者 ID 1000)で実行していることを確かめた(TC-148 と同じ観点) |
+| 脆弱性スキャン | Trivy 0.77.0 で、修正版のある HIGH 以上の脆弱性0件 |
+| SBOM | ワークフローの成果物 published-image-sbom.spdx.json(SPDX JSON) |
+| 証明 | ビルドの来歴の証明(Build Provenance)を作成し、Sigstore で署名して、リポジトリとレジストリに登録した |
+
+登録までの経緯:
+
+- 最初のタグ(コミット d6bb78c)の CD は、SBOM を GitHub Release に添付する処理が権限不足で失敗し、登録されなかった。#59 で修正し、タグと Release を作り直した。
+- 作り直した後の CD は、GHCR へのマニフェストの登録が一度「denied」となった。パッケージの作成の直後に一時的に拒否されたとみられる(推測)。失敗したジョブを1回再実行して登録した。

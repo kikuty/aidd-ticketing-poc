@@ -97,7 +97,9 @@ DS-930 の工程に沿って進めている(2026年12月時点)。
 | 要件定義 | ✅ 完了 | [要件定義書](docs/requirements/requirements.md)、[受入基準](docs/requirements/acceptance-criteria.md) |
 | 設計 | ✅ 完了 | [アーキテクチャ設計書](docs/design/architecture.md)、[データモデル](docs/design/data-model.md)、[ADR](docs/design/adr/)、[テストケース一覧](docs/design/test-cases.md) |
 | Issue 分解 | ✅ 完了 | Issue #16〜#25(実装1〜10)、#40〜#42 |
-| 実装・テスト | ⏳ 進行中 | アプリケーション、テスト(実装1〜10・テスト11 完了、品質確認12 進行中:[テスト報告書](docs/quality/test-report.md)) |
+| 実装・テスト | ✅ 完了 | アプリケーション、テスト、[テスト結果の記録](docs/quality/test-report.md)、[ミューテーションテストの結果](docs/quality/mutation-testing.md) |
+| 品質確認 | ✅ 完了 | [品質確認とリリースの判定の記録](docs/quality/release-check.md) |
+| リリース | ✅ 完了(v1.0.0) | [リリースノート](docs/release/release-notes-v1.0.0.md)、[変更履歴](CHANGELOG.md)、[AI の利用の要約](docs/release/ai-usage-summary.md)、コンテナイメージ `ghcr.io/kikuty/aidd-ticketing-poc:v1.0.0` |
 
 ## 設定ガイド
 
