@@ -60,21 +60,30 @@ export function createApp({ db, secret, now, iterations, writeLog = writeStdout,
   const authenticate = createAuthenticator(db, iterations);
   const findUser = (id: number) => db.select({ id: users.id, loginId: users.loginId }).from(users).where(eq(users.id, id)).get();
 
-  // ログインの CSRF の確認(トークン又は Origin)に失敗した場合は、新しい匿名のセッションでログイン画面に M08 を表示し、
-  // もう一度入力すればログインできるようにする(6章)
+  // ログインの CSRF トークンの照合に失敗した場合は、新しい匿名のセッションでログイン画面に M08 を表示し、
+  // もう一度入力すればログインできるようにする(6章)。Origin の確認の失敗は onError でエラー画面を表示する
+  // ログイン中に、ログイン前に開いた古いフォームを送信した場合は、ログイン中のセッションを残して販売画面へ移す(#54 A1)
   const loginExpired = (c: Context<Env>) => {
     const old = sessions.load(getCookie(c, SESSION_COOKIE));
+    if (old?.userId != null) return c.redirect("/sales", 303);
     if (old) sessions.destroy(old);
     const issued = sessions.start();
     setSessionCookie(c, issued.cookie);
     return c.html(<LoginPage csrfToken={issued.session.csrfToken} message={MESSAGES.M08} />, 403);
   };
   const userOf = (c: Context<Env>): LoginUser => ({ loginId: c.get("loginId"), csrfToken: c.get("session").csrfToken });
+  // 認証の確認の前に拒否した場合(Origin の確認、本文の上限)に、Cookie からログイン中の利用者を求める。共通のヘッダーの表示に使う
+  const cookieUser = (c: Context<Env>): LoginUser | undefined => {
+    const session = sessions.load(getCookie(c, SESSION_COOKIE));
+    const user = session?.userId == null ? undefined : findUser(session.userId);
+    return session && user ? { loginId: user.loginId, csrfToken: session.csrfToken } : undefined;
+  };
 
   // 共通の処理は、ログ → 応答ヘッダー → 本文の上限 → Origin の確認 → 認証の確認 → CSRF トークンの確認の順に行う
   app.use("*", requestLog(writeLog, now));
   app.use("*", securityHeaders({ hsts }));
-  app.use("*", bodyLimit({ maxSize: BODY_LIMIT_BYTES }));
+  // 本文の上限を超える送信は、413 で M11 のエラー画面を表示する(#54 A3、7.3)
+  app.use("*", bodyLimit({ maxSize: BODY_LIMIT_BYTES, onError: (c) => c.html(<ErrorPage message={MESSAGES.M11} user={cookieUser(c as Context<Env>)} />, 413) }));
   // Origin 又は Sec-Fetch-Site が自身のオリジンでないフォームの送信を拒否する(6章 CSRF、REQ-103)
   app.use("*", csrf());
 
@@ -101,7 +110,9 @@ export function createApp({ db, secret, now, iterations, writeLog = writeStdout,
   // 想定外の例外は、500 で M11 のエラー画面を表示し、例外の内容は画面に出さない(REQ-105)。ログは requestLog で出力する
   app.onError((error, c) => {
     if (error instanceof HTTPException && error.status === 403) {
-      return c.req.method === "POST" && c.req.path === "/login" ? loginExpired(c) : c.html(<ErrorPage message={MESSAGES.M08} />, 403);
+      // 他サイトからの送信の応答では Cookie を発行しない。発行すると、ログイン中の Cookie を上書きしてログアウトさせるため(#54 A1)。
+      // ログイン中であれば、共通のヘッダーを表示する(#54 A4、REQ-027)
+      return c.html(<ErrorPage message={MESSAGES.M08} user={cookieUser(c)} />, 403);
     }
     if (error instanceof HTTPException) return error.getResponse();
     // 認証の確認を通った後の例外では、ログイン中の画面(共通のヘッダー、販売画面へのリンク)で示す
@@ -152,10 +163,12 @@ export function createApp({ db, secret, now, iterations, writeLog = writeStdout,
 
   // R5:販売画面。公演ごとの券種・料金・残席と、選択のフォームを表示する。保存したメッセージは1回だけ表示し、
   // 完了の記録を消去する(以後、完了画面は表示しない)
+  // HEAD は本文を返さないため、メッセージと完了の記録を消さない(#54 A7)
   app.get("/sales", (c) => {
     const session = c.get("session");
-    sessions.clearCompleted(session);
-    const flash = sessions.takeFlash(session);
+    const consume = c.req.method !== "HEAD";
+    if (consume) sessions.clearCompleted(session);
+    const flash = consume ? sessions.takeFlash(session) : null;
     const message = flash ? messageText(flash.id, flash.value) : undefined;
     return c.html(<SalesPage user={userOf(c)} shows={listShows(db)} message={message} />);
   });
@@ -203,7 +216,8 @@ export function createApp({ db, secret, now, iterations, writeLog = writeStdout,
       now: now(),
     });
     if (!result.ok) {
-      sessions.setFlash(session, result.flash.id, result.flash.value);
+      // 確定できなかった理由(M05・M06)を表示する前の再送では、M09 で上書きしない(#54 A2、REQ-014、016)
+      if (result.flash.id !== "M09" || !sessions.hasFlash(session)) sessions.setFlash(session, result.flash.id, result.flash.value);
       return c.redirect("/sales", 303);
     }
     return c.redirect("/purchase/complete", 303);

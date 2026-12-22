@@ -97,7 +97,7 @@ DS-930 の工程に沿って進めている(2026年12月時点)。
 | 要件定義 | ✅ 完了 | [要件定義書](docs/requirements/requirements.md)、[受入基準](docs/requirements/acceptance-criteria.md) |
 | 設計 | ✅ 完了 | [アーキテクチャ設計書](docs/design/architecture.md)、[データモデル](docs/design/data-model.md)、[ADR](docs/design/adr/)、[テストケース一覧](docs/design/test-cases.md) |
 | Issue 分解 | ✅ 完了 | Issue #16〜#25(実装1〜10)、#40〜#42 |
-| 実装・テスト | ⏳ 進行中 | アプリケーション、テスト(実装1〜10 完了、テスト11 進行中) |
+| 実装・テスト | ⏳ 進行中 | アプリケーション、テスト(実装1〜10・テスト11 完了、品質確認12 進行中:[テスト報告書](docs/quality/test-report.md)) |
 
 ## 設定ガイド
 

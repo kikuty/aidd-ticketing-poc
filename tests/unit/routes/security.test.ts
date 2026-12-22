@@ -88,7 +88,9 @@ describe("認証の確認・CSRF・応答ヘッダー(アーキテクチャ設�
     expect((await get(t.app, "/sales", cookie)).status).toBe(200);
   });
 
-  it("REQ-103 Origin の確認で拒否したログインは、新しい匿名のセッションでログイン画面に M08 を表示する(6章 CSRF の確認の失敗)", async () => {
+  // #54 A1 により変更(リポジトリ所有者の承認):他サイトからの送信の応答で Cookie を発行すると、ログイン中の Cookie を
+  // 上書きして強制的にログアウトさせるため、Cookie を発行せず、ログイン画面へのリンクを示す
+  it("REQ-103 Origin の確認で拒否したログインは、Cookie を発行せず、M08 とログイン画面へのリンクを表示する(6章 CSRF の確認の失敗)", async () => {
     const page = await openLoginPage(t.app);
     const evil = { origin: "https://evil.example", "sec-fetch-site": "cross-site" };
 
@@ -97,9 +99,8 @@ describe("認証の確認・CSRF・応答ヘッダー(アーキテクチャ設�
 
     expect(res.status).toBe(403);
     expect(html).toContain(M08);
-    expect(html).toContain('name="userId"');
-    expect(sessionCookie(res)).toBeDefined();
-    expect(sessionCookie(res)).not.toBe(page.cookie);
+    expect(html).toContain('href="/login"');
+    expect(res.headers.get("set-cookie")).toBeNull();
   });
 
   it("REQ-103 ログイン後の POST 以外の状態を変えうるメソッド(PUT、PATCH、DELETE)も、CSRF トークンがなければ 403 とする", async () => {
