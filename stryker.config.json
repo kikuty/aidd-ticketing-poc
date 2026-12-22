@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "ミューテーションテスト(DS-930 1.6.3、テストケース一覧 11章、Issue #25)。対象はドメインの関数、購入の確定、認証・セッション。実行に時間がかかるため CI の必須チェックには入れず、手元で npm run test:mutation により実行する",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.config.ts" },
+  "checkers": [],
+  "mutate": [
+    "src/domain/purchase.ts",
+    "src/domain/format.ts",
+    "src/services/sales.ts",
+    "src/auth/login.ts",
+    "src/auth/password.ts",
+    "src/auth/session.ts"
+  ],
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "htmlReporter": { "fileName": "reports/mutation/index.html" },
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "thresholds": { "high": 90, "low": 80, "break": null },
+  "tempDirName": ".stryker-tmp",
+  "concurrency": 2
+}
