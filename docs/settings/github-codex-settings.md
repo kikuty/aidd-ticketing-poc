@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 第1.1版 |
+| 版 | 第1.2版 |
 | 作成日 | 2026年12月19日 |
-| 最終更新日 | 2026年12月20日 |
-| 改訂履歴 | 第1.0版:初版。第1.1版:企画書第1.2版(ログイン、DB、コンテナの追加)に合わせて更新 |
+| 最終更新日 | 2026年12月22日 |
+| 改訂履歴 | 第1.0版:初版。第1.1版:企画書第1.2版(ログイン、DB、コンテナの追加)に合わせて更新。第1.2版:ci.yml の実装工程の開始前用のスキップ条件の削除を反映 |
 | 参照基準 | デジタル庁「AI駆動開発実践ガイドブック」(DS-930)版1.0 |
 | 参照した公式情報 | GitHub Docs、OpenAI Codex ドキュメント(2026年12月19日時点) |
 
@@ -329,42 +329,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # package.json が追加されるまで(実装工程の開始前)は以降の手順をスキップする
-      - id: pkg
-        run: echo "exists=$([ -f package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - if: steps.pkg.outputs.exists == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
           cache: npm
-      - if: steps.pkg.outputs.exists == 'true'
-        run: npm ci
-      - if: steps.pkg.outputs.exists == 'true'
-        run: npm run lint
-      - if: steps.pkg.outputs.exists == 'true'
-        run: npm run typecheck
-      - if: steps.pkg.outputs.exists == 'true'
-        run: npm run test -- --coverage
-      - if: steps.pkg.outputs.exists == 'true'
-        run: npm run build
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test -- --coverage
+      - run: npm run build
   e2e:
     needs: lint-test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - id: pkg
-        run: echo "exists=$([ -f package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - if: steps.pkg.outputs.exists == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
           cache: npm
-      - if: steps.pkg.outputs.exists == 'true'
-        run: npm ci
-      - if: steps.pkg.outputs.exists == 'true'
-        run: npx playwright install --with-deps chromium
-      - if: steps.pkg.outputs.exists == 'true'
-        run: npm run test:e2e
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
 ```
 
 ci.yml の各項目の意味は、次のとおりである。
@@ -373,7 +358,7 @@ ci.yml の各項目の意味は、次のとおりである。
 - permissions:ワークフローに渡す GITHUB_TOKEN(自動で発行されるトークン)の権限。contents: read で読取りのみとする。
 - jobs:lint-test と e2e の2つのジョブからなる。needs: lint-test により、e2e は lint-test の成功後に実行する。ジョブ名(lint-test、e2e)は、本書 4.8 で必須チェックとして指定する名前になる。
 - uses:外部のアクションを呼び出す。@ の後をコミット SHA で固定する。
-- id: pkg の手順:package.json の有無を出力し、以降の手順の if で参照する。
+- 実装工程の開始前は、package.json がない場合に以降の手順をスキップする条件(id: pkg の手順と各手順の if)を置いていた。コードが揃った実装工程(Issue #24)で削除し、常にすべての手順を実行するようにした。
 - npm ci:package-lock.json のとおりに依存関係を導入する。npm install と異なり、ロックファイルを更新しないため、再現性がある。
 
 .github/workflows/dependency-review.yml
