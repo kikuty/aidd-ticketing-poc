@@ -32,6 +32,8 @@ describe("出力のエスケープとセッションの後始末(TC-140、149)",
     expect(html).not.toContain("<script");
   }
 
+  // 公演名・券種名を登録する画面はない(管理画面は対象外)。初期データの誤りや DB の直接操作で不正な値が入った場合を、
+  // DB を直接更新して模擬し、データの出所によらず出力時にエスケープすることを確かめる(格納型 XSS の防止)
   it("TC-140 REQ-104-1 公演名・券種名に script タグを含むデータを、販売画面・確認画面・購入履歴画面で文字として表示し、script 要素を生成しない", async () => {
     t.database.db.update(shows).set({ name: `公演${SCRIPT}` }).where(eq(shows.id, 1)).run();
     t.database.db.update(ticketTypes).set({ name: `A席${SCRIPT}` }).where(eq(ticketTypes.id, 2)).run();
