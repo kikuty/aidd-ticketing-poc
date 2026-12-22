@@ -31,7 +31,7 @@
 ghcr.io/kikuty/aidd-ticketing-poc:v1.0.0
 ```
 
-イメージのダイジェスト、SBOM、証明(artifact attestation)は、登録の後に本書の 3章に記録する。証明は `gh attestation verify oci://ghcr.io/kikuty/aidd-ticketing-poc:v1.0.0 --owner kikuty` で確かめられる。
+イメージのダイジェスト、SBOM、証明(artifact attestation)は、登録の後に本書の 3章に記録する。SBOM は CD のワークフローの成果物(published-image-sbom.spdx.json)として保存し、GitHub Release には添付しない。証明は `gh attestation verify oci://ghcr.io/kikuty/aidd-ticketing-poc:v1.0.0 --owner kikuty` で確かめられる。
 
 ### 2.2 設定(環境変数)
 
