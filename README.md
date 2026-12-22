@@ -3,7 +3,33 @@
 [![CI](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/kikuty/aidd-ticketing-poc)](https://github.com/kikuty/aidd-ticketing-poc/commits/main) [![Based on DS-930](https://img.shields.io/badge/based%20on-DS--930-0b3d91)](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](docs/LICENSE.md)
 
 **本リポジトリは、デジタル庁「AI駆動開発実践ガイドブック」(DS-930)を「読む」から「動かす」へ進める試みである。**
-Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の3つの技術で、DS-930 の考え方を設定値まで具体化し、その環境の上で、DS-930 を踏まえた [PoC](docs/planning/planning.md) の開発を実際に進めている。
+Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の3つの技術で、DS-930 の考え方を設定値まで具体化し、その環境の上で、DS-930 を踏まえた [PoC](docs/planning/planning.md) の開発を、企画から v1.0.0 のリリースまで実際に行った。
+
+## 数字で見る開発実績
+
+<p align="center"><img src="docs/images/results.png" width="100%" alt="開発実績。4日間で企画からリリースまで。AI(Claude Code)が作り、別の AI(Codex)が検証し、人が判断した。マージしたプルリクエスト44件、機能要求27件、自動テスト243件、修正した不具合6件。TypeScript のコードはアプリケーション1,844行、テスト3,655行。ミューテーションスコア97.21%。"></p>
+
+<p align="center"><img src="docs/images/ai-highlights.png" width="100%" alt="AI にできたこと。コミット149件のうち148件に関わり、企画書からコンテナの登録まで一貫して担った。人が確認を終えたテストの誤りに気付いた。全テストが成功したコードについて16件を指摘し、うち6件を不具合として修正した。"></p>
+
+<p align="center"><img src="docs/images/screens.png" width="100%" alt="主な画面と遷移。ログイン画面から販売画面、確認画面、完了画面へ進む。確認画面と完了画面からは販売画面へ戻れる。購入履歴画面とログアウトは、ログイン後のどの画面からも使える。"></p>
+
+詳しい記録:[テストの誤りの発見(#43)](https://github.com/kikuty/aidd-ticketing-poc/pull/43)・[品質確認](docs/quality/release-check.md)・[ミューテーションテスト](docs/quality/mutation-testing.md)
+
+<details>
+<summary>数値の数え方</summary>
+
+v1.0.0 のリリース作業の完了時点(2026年12月22日、#60 まで)の値である。
+
+- **開発期間**:2026年12月19日〜22日の暦日。作業時間ではない。
+- **プルリクエスト**:マージしたもの。ほかに、マージせずに閉じたものが2件ある。
+- **行数**:src/ と tests/ の全行(空行・コメントを含む)。文書、設定ファイル、自動生成ファイルは含まない。
+- **機能要求**:[要件定義書](docs/requirements/requirements.md)の REQ-001〜REQ-027。ほかに非機能要求が11件ある。画面数にエラー画面は含まない。
+- **自動テスト**:単体・API 212件、E2E 28件、アクセシビリティの機械チェック3件の合計。
+- **ミューテーションスコア**:コードに機械的に加えた誤りを、テストが検出した割合。対象は購入、認証等の主要な処理で、#52 の時点の値である。
+- **修正した不具合**:完成後の品質確認で見つけ、修正したもの。Codex が挙げた残りの10件は、既知の制約として設計書に記載するか、記録だけとした。実装の途中で直したものは数えていない。
+- **コミット**:マージコミットを除く。Claude Code の関与は、コミットの共著者(Co-Authored-By)の記載で数えた。
+
+</details>
 
 ## DS-930 と、このリポジトリ
 
@@ -81,14 +107,14 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 | 題材 | 架空のチケット発券システム。ログインした利用者が公演・券種・枚数(1〜4枚)を選び、確認画面を経て購入を確定する Web アプリケーション。ログイン・販売・確認・完了・購入履歴の5画面からなり、券種ごとの残席と1利用者あたりの購入上限を管理する |
 | 開発の種別 | 新規開発(既存のシステム・コード・データなし)。DS-930 のうち既存のコードの改修を前提とする記載は、[企画書](docs/planning/planning.md) 2.1 のとおり読み替える。実装計画の承認、テスト駆動開発、不具合の修正の手順は DS-930 のとおり行う |
 | 進め方 | PoC であっても、DS-930 の7工程(企画、要件定義、設計、実装、テスト、品質確認、リリース)を省略せずに進める。各工程の成果物はプルリクエストで提出し、Codex の独立レビューと人の確認を経て受け入れる |
-| 技術スタック(予定) | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
+| 技術スタック | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
 | 主な検証観点 | ブランチ保護による直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限設定による禁止事項の強制、要求から実装・テストまでの追跡 |
 
 > **注記**:題材のシステムは、プロセスと設定の検証を分かりやすく示すことを優先し、最低限の機能に絞っている。キャンセル・払戻し、決済、利用者の新規登録、管理画面等は扱わない(企画書9章)。
 
 ## 進捗
 
-DS-930 の工程に沿って進めている(2026年12月時点)。
+DS-930 の工程に沿って進め、2026年12月22日に v1.0.0 のリリースまで完了した。
 
 | 工程 | 状況 | 主な成果物 |
 |---|---|---|
@@ -122,7 +148,7 @@ DS-930 の工程に沿って進めている(2026年12月時点)。
 ## English summary
 
 This repository is an attempt to move the Digital Agency of Japan's *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) from "reading" to "running."
-It turns the guidebook's principles into concrete, working settings for three tools, each with a distinct role: **Claude Code** (implementation), **GitHub** (source of truth and CI/CD), and **OpenAI Codex** (independent review). On top of this environment, a minimal ticketing system is being developed as a proof of concept.
+It turns the guidebook's principles into concrete, working settings for three tools, each with a distinct role: **Claude Code** (implementation), **GitHub** (source of truth and CI/CD), and **OpenAI Codex** (independent review). On top of this environment, a minimal ticketing system was developed as a proof of concept, from planning through the v1.0.0 release.
 
 - **Guardrails, not just instructions**: in addition to AGENTS.md, permission rules, a sandbox, hooks, rulesets, and required checks enforce what the AI must not do.
 - **Faithful to DS-930**: the guidebook's sample settings and templates are included verbatim, with every change and its rationale documented.
