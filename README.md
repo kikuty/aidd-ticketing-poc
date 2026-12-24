@@ -5,20 +5,19 @@
 **本リポジトリでは、デジタル庁が公開した「AI駆動開発実践ガイドブック」(DS-930)に沿って、
 Claude Code(実装)・GitHub(CI/CD)・Codex(レビュー)の構成の設定値等を具体化し、 [PoC](docs/planning/planning.md) の開発を実際に行った**
 
-## DS-930 と、このリポジトリ
+## DS-930 と、このリポジトリの関係
 
 DS-930 は、政府情報システムの開発に AI コーディングエージェントを取り入れるための実践的なガイドブックである。扱う情報の区分、権限とサンドボックス、CI/CD、レビューまでを一貫した考え方で整理し、Claude Code の設定例や AGENTS.md のテンプレートまで示している。AI に開発を任せる際に「何を守るべきか」を、原則から設定例まで一つの文書で示している点に、大きな価値がある。
 
-一方で、実際のリポジトリで「どのツールに何を任せ、何を、どの値で、どの順に設定するか」は、利用者が具体化する必要がある。
+一方で、どのツールに何を任せるかや具体的な設定は、利用者が具体化する必要がある。
 
-本リポジトリは、その具体化を一つの完結した例として示す。
+本リポジトリは、その具体化の一例を示す。
 
-- **役割を分けた3つの技術**:Claude Code が実装し、GitHub が成果物の正本の保存と CI/CD を担い、Codex が実装とは別の AI として独立したレビューを行う。
-- **指示ではなく、仕組みで守る**:AI への指示(AGENTS.md)に加え、権限ルール・サンドボックス・フック・ルールセット・必須チェックにより、禁止操作を技術的に制限する。
-- **DS-930 に忠実に**:DS-930 の設定例・テンプレートは文言をすべて含めて用い、本 PoC に合わせた変更点と理由を明記した。
-- **実際に動かして確認**:このリポジトリ自体に設定を適用し、動作を確かめた項目を【実機】として区別した。
+- **市中で広く使われている3つの技術の具体例**:Claude Code が実装し、GitHub が CI/CD を担い、Codex が実装とは別の AI としてレビューを行う
+- **AI 利用の安全性を守る仕組み**:AI への指示(AGENTS.md)に加え、権限ルール・サンドボックス・フック・ルールセット・必須チェックにより、禁止操作を制限する
+- **DS-930 に忠実に**:DS-930 の設定例・テンプレートを踏まえつつ、変更点には理由を明記した
 
-## 構成
+## 開発環境の全体構成
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "lineColor": "#64748b", "primaryTextColor": "#0f172a", "edgeLabelBackground": "#ffffff"}, "flowchart": {"curve": "basis", "wrappingWidth": 240}}}%%
@@ -61,18 +60,16 @@ flowchart TB
     style GH fill:#f0fdf8,stroke:#6ee7b7,stroke-width:1px,color:#065f46
 ```
 
-AI が担うのは、作業ブランチへの push とプルリクエストの作成までである。main への反映は、必須チェックの合格と人の判断を経た場合に限る。
-
-| 仕組み | 役割 | 設定ガイド |
+| 仕組み | 役割 | 具体的な設定例 |
 |---|---|---|
 | 指示(AGENTS.md・CLAUDE.md) | 規約、コマンド、禁止事項、作業を止める条件を AI に伝える。ただし強制力はない | [Claude Code の設定](docs/settings/claude-code-settings.md) 4章 |
 | スキル | 要件定義、設計等の工程ごとの手順を定め、人が呼び出して使う | [Claude Code の設定](docs/settings/claude-code-settings.md) 5章 |
 | 権限ルール・サンドボックス | AI が行う操作を、許可・都度確認・拒否に分ける(例:認証情報の読取りと force push は拒否、git push は都度確認)。サンドボックスは、コマンドが読める場所と通信先を OS の機能で制限する | [Claude Code の設定](docs/settings/claude-code-settings.md) 2〜3章 |
 | フック | コマンドの実行直前に自動で動くスクリプト。本番環境への接続を含むコマンドを検出して止める | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.3 |
-| ルールセット・必須チェック | main への直接 push を禁止し、CI と CodeQL の合格、レビューコメントの解決をマージの条件にする | [GitHub・Codex の設定](docs/settings/github-codex-settings.md) 2章、4章 |
-| 独立レビュー(Codex) | 実装とは別の AI が、AGENTS.md の Code Review Rules に基づいてプルリクエストをレビューする | [GitHub・Codex の設定](docs/settings/github-codex-settings.md) 3章、5章 |
+| ルールセット・必須チェック | main への直接 push を禁止し、CI と CodeQL の合格、レビューコメントの解決をマージの条件にする | [GitHub の設定](docs/settings/github-settings.md) 2〜3章 |
+| 独立レビュー(Codex) | 実装とは別の AI が、AGENTS.md の Code Review Rules に基づいてプルリクエストをレビューする | [Codex の設定](docs/settings/codex-settings.md) 2〜3章 |
 
-## 本 PoC について
+## 開発した PoC の概要
 
 本 PoC の目的は、システムの開発そのものではなく、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を実際に適用し、機能するかを確かめることにある。詳細は[企画書](docs/planning/planning.md)に示す。
 
@@ -81,19 +78,19 @@ AI が担うのは、作業ブランチへの push とプルリクエストの�
 | 題材 | 架空のチケット発券システム。ログインした利用者が公演・券種・枚数(1〜4枚)を選び、確認画面を経て購入を確定する Web アプリケーション。ログイン・販売・確認・完了・購入履歴の5画面からなり、券種ごとの残席と1利用者あたりの購入上限を管理する |
 | 開発の種別 | 新規開発(既存のシステム・コード・データなし)。DS-930 のうち既存のコードの改修を前提とする記載は、[企画書](docs/planning/planning.md) 2.1 のとおり読み替える。実装計画の承認、テスト駆動開発、不具合の修正の手順は DS-930 のとおり行う |
 | 進め方 | PoC であっても、DS-930 の7工程(企画、要件定義、設計、実装、テスト、品質確認、リリース)を省略せずに進める。各工程の成果物はプルリクエストで提出し、Codex の独立レビューと人の確認を経て受け入れる |
-| 技術スタック(予定) | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
+| 技術スタック | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
 | 主な検証観点 | ブランチ保護による直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限設定による禁止事項の強制、要求から実装・テストまでの追跡 |
 
 > **注記**:題材のシステムは、プロセスと設定の検証を分かりやすく示すことを優先し、最低限の機能に絞っている。キャンセル・払戻し、決済、利用者の新規登録、管理画面等は扱わない(企画書9章)。
 
 ## 進捗
 
-DS-930 の工程に沿って進めている(2026年12月時点)。
+DS-930 の工程に沿って進め、2026年12月22日に v1.0.0 のリリースまで完了した。
 
 | 工程 | 状況 | 主な成果物 |
 |---|---|---|
 | 企画 | ✅ 完了 | [企画書](docs/planning/planning.md) |
-| 開発環境の構築 | ✅ 完了 | 設定ファイル一式、[設定ガイド](#設定ガイド) |
+| 開発環境の構築 | ✅ 完了 | 設定ファイル一式、[具体的な設定例](#具体的な設定例) |
 | 要件定義 | ✅ 完了 | [要件定義書](docs/requirements/requirements.md)、[受入基準](docs/requirements/acceptance-criteria.md) |
 | 設計 | ✅ 完了 | [アーキテクチャ設計書](docs/design/architecture.md)、[データモデル](docs/design/data-model.md)、[ADR](docs/design/adr/)、[テストケース一覧](docs/design/test-cases.md) |
 | Issue 分解 | ✅ 完了 | Issue #16〜#25(実装1〜10)、#40〜#42 |
@@ -101,14 +98,13 @@ DS-930 の工程に沿って進めている(2026年12月時点)。
 | 品質確認 | ✅ 完了 | [品質確認とリリースの判定の記録](docs/quality/release-check.md) |
 | リリース | ✅ 完了(v1.0.0) | [リリースノート](docs/release/release-notes-v1.0.0.md)、[変更履歴](CHANGELOG.md)、[AI の利用の要約](docs/release/ai-usage-summary.md)、コンテナイメージ `ghcr.io/kikuty/aidd-ticketing-poc:v1.0.0` |
 
-## 設定ガイド
+## 具体的な設定例
 
-3つの技術を何のために、どの値で、どの順に設定したかを解説する。
-
-| ガイド | 内容 |
+| 文書 | 内容 |
 |---|---|
 | [Claude Code の設定](docs/settings/claude-code-settings.md) | 組織の管理設定、プロジェクト設定(.claude/settings.json)、フック、AGENTS.md・CLAUDE.md、利用ログ |
-| [GitHub・Codex の設定](docs/settings/github-codex-settings.md) | DS-930 の要求と設定の対応、ルールセット・セキュリティ機能・Actions・CodeQL の設定手順、Codex のコードレビューの設定 |
+| [GitHub の設定](docs/settings/github-settings.md) | DS-930 の要求と設定の対応、ルールセット・セキュリティ機能・Actions・CodeQL の設定手順 |
+| [Codex の設定](docs/settings/codex-settings.md) | DS-930 の要求と設定の対応、レビュー観点(AGENTS.md の Code Review Rules)、コードレビューの設定手順 |
 
 ## 主な設定ファイル
 
@@ -122,13 +118,13 @@ DS-930 の工程に沿って進めている(2026年12月時点)。
 ## English summary
 
 This repository is an attempt to move the Digital Agency of Japan's *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) from "reading" to "running."
-It turns the guidebook's principles into concrete, working settings for three tools, each with a distinct role: **Claude Code** (implementation), **GitHub** (source of truth and CI/CD), and **OpenAI Codex** (independent review). On top of this environment, a minimal ticketing system is being developed as a proof of concept.
+It turns the guidebook's principles into concrete, working settings for three tools, each with a distinct role: **Claude Code** (implementation), **GitHub** (source of truth and CI/CD), and **OpenAI Codex** (independent review). On top of this environment, a minimal ticketing system was developed as a proof of concept, from planning through the v1.0.0 release.
 
 - **Guardrails, not just instructions**: in addition to AGENTS.md, permission rules, a sandbox, hooks, rulesets, and required checks enforce what the AI must not do.
 - **Faithful to DS-930**: the guidebook's sample settings and templates are included verbatim, with every change and its rationale documented.
 - **Verified in practice**: the settings are applied to this repository itself, and items confirmed to work are marked 【実機】.
 
-The setup guides are written in Japanese: [Claude Code](docs/settings/claude-code-settings.md) and [GitHub & Codex](docs/settings/github-codex-settings.md).
+The setup guides are written in Japanese: [Claude Code](docs/settings/claude-code-settings.md), [GitHub](docs/settings/github-settings.md), and [Codex](docs/settings/codex-settings.md).
 
 ## ライセンス
 
