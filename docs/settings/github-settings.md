@@ -2,22 +2,22 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 第1.4版 |
+| 版 | 第1.5版 |
 | 作成日 | 2026年12月19日 |
-| 最終更新日 | 2026年12月24日 |
-| 改訂履歴 | 第1.0版:初版。第1.1版:企画書第1.2版(ログイン、DB、コンテナの追加)に合わせて更新。第1.2版:ci.yml の実装工程の開始前用のスキップ条件の削除を反映。第1.3版:CD(cd.yml)、コンテナイメージスキャン、イメージの SBOM、artifact attestation、Dependabot の docker の追加を反映。第1.4版:「GitHub・Codex の設定」を「GitHub の設定」と「Codex の設定」に分割。3.6 の留意事項から、package.json がない間(実装工程の開始前)の記載を削除 |
+| 最終更新日 | 2026年12月25日 |
+| 改訂履歴 | 第1.0版:初版。第1.1版:企画書第1.2版(ログイン、DB、コンテナの追加)に合わせて更新。第1.2版:ci.yml の実装工程の開始前用のスキップ条件の削除を反映。第1.3版:CD(cd.yml)、コンテナイメージスキャン、イメージの SBOM、artifact attestation、Dependabot の docker の追加を反映。第1.4版:「GitHub・Codex の設定」を「GitHub の設定」と「Codex の設定」に分割。3.6 の留意事項から、package.json がない間(実装工程の開始前)の記載を削除。第1.5版:README に合わせて表現を統一。5章の適用状況と、カバレッジのしきい値、CodeQL の解析対象、CBOM・CODEOWNERS の記載を実態に合わせて更新 |
 | 参照基準 | デジタル庁「AI駆動開発実践ガイドブック」(DS-930)版1.0 |
 | 参照した公式情報 | GitHub Docs(2026年12月19日時点) |
 
 ## はじめに
 
-デジタル庁「AI駆動開発実践ガイドブック」(DS-930)は、AI コーディングエージェントを安全に使うための要求事項と設定の考え方を示している。しかし、実際のリポジトリで「何を、どの値で、どの順に」設定すればよいかは、利用者が具体化する必要がある。
+デジタル庁が公開した「AI駆動開発実践ガイドブック」(DS-930)は、政府情報システムの開発に AI コーディングエージェントを取り入れるための実践的なガイドブックである。一方で、どのツールに何を任せ、どのように設定するかは、利用者が具体化する必要がある。
 
-本書、「Claude Code の設定」及び「Codex の設定」は、架空のチケット発券システムの PoC(Proof of Concept:概念実証)を題材に、AI 駆動開発を支える3つの技術、Claude Code(AI による実装)、GitHub(成果物の正本の管理と CI/CD)、Codex(AI による独立したレビュー)の設定を、そのまま使える具体例として示す。
+本書、「Claude Code の設定」及び「Codex の設定」は、架空のチケット発券システムの PoC(Proof of Concept:概念実証)を題材に、その具体化の一例として、Claude Code(実装)・GitHub(CI/CD)・Codex(レビュー)の設定例を示す。設定の背景と、動作確認の内容もあわせて示す。
 
-- **DS-930 に準拠**:DS-930 の設定例・テンプレートは文言をすべて含め、変更点と理由を明記した。
+- **DS-930 に忠実に**:DS-930 の設定例・テンプレートは文言をすべて含め、変更点には理由を明記した。
 - **具体例に基づく**:TypeScript・Hono による Web アプリケーション(サーバ側で HTML を生成し、DB に SQLite を用いる)を題材とし、設定値を本 PoC の実値で示した。
-- **実機で確認済み**:公開リポジトリに実際に適用し、動作を確かめた項目には【実機】を付した。
+- **確認状況を明示**:公開リポジトリに実際に適用し、動作を確かめた項目には【実機】を付した。
 
 本書は GitHub の設定を扱う。その他の設定は、[Claude Code の設定](claude-code-settings.md)及び[Codex の設定](codex-settings.md)に示す。
 
@@ -59,7 +59,7 @@
 
 | ツール | 役割 | DS-930 |
 |---|---|---|
-| GitHub | 成果物の正本、プルリクエスト、ブランチ保護、CI/CD、セキュリティスキャン | 1.5.1、2.3.6 |
+| GitHub | CI/CD(プルリクエスト、必須チェック、ルールセット、セキュリティスキャン)、成果物の正本の管理 | 1.5.1、2.3.6 |
 
 ## 2. GitHub の設定方針(DS-930 との対応)
 
@@ -83,9 +83,9 @@ DS-930 1.5.1 は、成果物の正本を組織管理リポジトリで一元管�
 |---|---|---|
 | 所有者 | 組織(Organization) | DS-930 1.5.1 |
 | オブジェクト形式 | SHA-1 | SHA-256 形式では Codex のレビューが失敗した【実機】(本 PoC で追加) |
-| 初回コミット | README のみを既定ブランチに作成し、直後にブランチ保護を設定する | 空のリポジトリには保護対象のブランチがないため(本 PoC で追加) |
+| 初回コミット | README のみを既定ブランチに作成し、直後にルールセットを設定する | 空のリポジトリには保護対象のブランチがないため(本 PoC で追加) |
 
-### 2.2 ブランチ保護
+### 2.2 ルールセット(ブランチ保護)
 
 DS-930 2.3.6 ①(転記)
 
@@ -137,7 +137,7 @@ DS-930 2.3.6 ③ 表32 を転記し、本 PoC の実現方法の列を加えた�
 | SAST(静的アプリケーションセキュリティテスト) | CodeQL・Semgrep・Bandit | 必須 | CodeQL(Require code scanning results で必須化) |
 | シークレットスキャン | gitleaks・GitHub Advanced Security | 必須 | Secret scanning、Push protection(リポジトリ設定で常時有効)【実機】 |
 | 依存関係脆弱性スキャン | Dependabot・Trivy・Snyk | 必須 | Dependabot alerts、dependency-review-action(必須チェック) |
-| コードカバレッジ計測 | Istanbul・pytest-cov・JaCoCo | 必須 | Vitest のカバレッジ(Istanbul または V8)(必須チェック。当面は計測のみとし、しきい値は実装工程で定める) |
+| コードカバレッジ計測 | Istanbul・pytest-cov・JaCoCo | 必須 | Vitest のカバレッジ(V8)(必須チェック。分岐の網羅率のしきい値を vitest.config.ts に設定し、下回る場合は失敗させる) |
 | コンテナイメージスキャン | Trivy・Grype | 推奨(コンテナ利用時) | Trivy(CD のワークフロー cd.yml で、Docker イメージのビルド後、GitHub Container Registry への登録前に実行する。修正版のある HIGH 以上の脆弱性で失敗させる。プルリクエストでも実行する。Trivy のイメージは Dependabot の対象外のため、リリースの前に手動で更新する) |
 | IaC セキュリティスキャン | Checkov・tfsec | 推奨(IaC 利用時) | 対象外(IaC を利用しないため) |
 
@@ -176,8 +176,8 @@ DS-930 2.3.6 ⑤ 表33 を転記し、本 PoC の設定の列を加えた。
 
 | DS-930 | 要旨 | 本 PoC |
 |---|---|---|
-| 2.3.6 ⑥ SBOM | プルリクエストのたびに SBOM を自動生成する(CycloneDX・SPDX 等)。公表後の脆弱性情報と継続的に照合し、担当者に通知する | プルリクエストごとに SBOM を生成してアーティファクトとして保存する。継続的な照合は Dependabot alerts で行う。Docker イメージに含まれる OS・ミドルウェアの SBOM(DS-930 1.6.6 ②)は、CD の構築時にイメージを対象として生成する |
-| 2.3.6 ⑦ CBOM | 暗号の利用状況の一覧(CycloneDX 1.6 以降)を作成し、組織の暗号の基準と照合する | パスワードのハッシュ化、セッション・CSRF 対策で暗号を利用するため対象とする。CBOM の自動生成ツールは発展途上である(DS-930 2.3.6 ⑦)ため、当面は利用する暗号(アルゴリズム、鍵長、ライブラリ)の一覧を設計工程で作成し、CodeQL による危殆化した暗号の検出と組み合わせる |
+| 2.3.6 ⑥ SBOM | プルリクエストのたびに SBOM を自動生成する(CycloneDX・SPDX 等)。公表後の脆弱性情報と継続的に照合し、担当者に通知する | プルリクエストごとに SBOM を生成してアーティファクトとして保存する。継続的な照合は Dependabot alerts で行う。Docker イメージに含まれる OS・ミドルウェアの SBOM(DS-930 1.6.6 ②)は、cd.yml でイメージを対象として生成する |
+| 2.3.6 ⑦ CBOM | 暗号の利用状況の一覧(CycloneDX 1.6 以降)を作成し、組織の暗号の基準と照合する | パスワードのハッシュ化、セッション・CSRF 対策で暗号を利用するため対象とする。CBOM の自動生成ツールは発展途上である(DS-930 2.3.6 ⑦)ため、本 PoC では CBOM を作成していない。利用する暗号の方式は、アーキテクチャ設計書6章と ADR-0003 に示し、CodeQL による危殆化した暗号の検出と組み合わせる |
 
 ### 2.8 その他のリポジトリ設定(本 PoC で追加)
 
@@ -186,17 +186,17 @@ DS-930 2.3.6 ⑤ 表33 を転記し、本 PoC の設定の列を加えた。
 | Dependabot security updates | 有効 | 依存関係の脆弱性の修正を自動で提案させる |
 | Private vulnerability reporting | 有効 | 公開リポジトリで脆弱性の報告を受け付ける |
 | プルリクエストテンプレート | .github/pull_request_template.md に AI 利用ログの項目を設ける | DS-930 1.4.3 の記録項目をプルリクエスト単位で記録する |
-| CODEOWNERS | 認証・認可のコードを対象に設定する(対象のパスは設計工程で確定する) | 認証・アクセス権限は、DS-930 2.1.1 の4が挙げる重要なロジックに当たるため。ただし、作成者は自分のプルリクエストを承認できないため、本 PoC では Require review from Code Owners を有効にせず、レビュー対象の明示にとどめる |
+| CODEOWNERS | 認証・認可のコードを対象に設定する(本 PoC では未設定) | 認証・アクセス権限は、DS-930 2.1.2 の4が挙げる重要なロジックに当たるため。ただし、作成者は自分のプルリクエストを承認できないため、設定する場合も Require review from Code Owners は有効にせず、レビュー対象の明示にとどめる |
 | Automatically delete head branches | 有効 | マージ済みブランチを残さない |
 
 ## 3. GitHub の設定手順(公開リポジトリ)
 
 本章は、上から順に行う。順序の理由は次のとおり。
 
-- ブランチ保護(3.2)は、既定ブランチができた直後に設定し、直接 push できる期間を最小にする。
-- 必須チェックは、画面の候補に表示される実行済みのチェックから選ぶのが確実であるため、ブランチ保護は必須チェックを除くルール(3.2)と、ワークフローを一度実行した後の必須チェック(3.8)の2段階で設定する。Require code scanning results も、CodeQL を有効にする(3.7)前に設定すると、ツールが未設定であるためにマージが止まり、3.6 のプルリクエストをマージできなくなる。このため 3.8 で追加する。
+- ルールセット(3.2)は、既定ブランチができた直後に設定し、直接 push できる期間を最小にする。
+- 必須チェックは、画面の候補に表示される実行済みのチェックから選ぶのが確実であるため、ルールセットは必須チェックを除くルール(3.2)と、ワークフローを一度実行した後の必須チェック(3.8)の2段階で設定する。Require code scanning results も、CodeQL を有効にする(3.7)前に設定すると、ツールが未設定であるためにマージが止まり、3.6 のプルリクエストをマージできなくなる。このため 3.8 で追加する。
 - Actions の権限(3.5)は、ワークフローの追加(3.6)より前に絞り、最初の実行から最小権限で動かす。
-- CodeQL の Default setup(GitHub が解析の設定を自動で決める方式。3.7)は、ワークフロー(GitHub Actions)も解析対象となるため、3.6 の後であれば有効にできる【実機】。TypeScript は、コードが入った時点で解析対象に加わる(推測)。
+- CodeQL の Default setup(GitHub が解析の設定を自動で決める方式。3.7)は、ワークフロー(GitHub Actions)も解析対象となるため、3.6 の後であれば有効にできる【実機】。アプリケーションのコードを追加した後は、JavaScript/TypeScript も解析対象とした【実機】。
 
 画面の名称は 2026年12月19日時点の GitHub の画面による(サイドバーの「Code, planning, and automation」「Security and quality」の区分)。【実機】と付したもの以外は【机上】である。
 
@@ -313,7 +313,6 @@ ci.yml の各項目の意味は、次のとおりである。
 - permissions:ワークフローに渡す GITHUB_TOKEN(自動で発行されるトークン)の権限。contents: read で読取りのみとする。
 - jobs:lint-test と e2e の2つのジョブからなる。needs: lint-test により、e2e は lint-test の成功後に実行する。ジョブ名(lint-test、e2e)は、本書 3.8 で必須チェックとして指定する名前になる。
 - uses:外部のアクションを呼び出す。@ の後をコミット SHA で固定する。
-- 実装工程の開始前は、package.json がない場合に以降の手順をスキップする条件(id: pkg の手順と各手順の if)を置いていた。コードが揃った実装工程(Issue #24)で削除し、常にすべての手順を実行するようにした。
 - npm ci:package-lock.json のとおりに依存関係を導入する。npm install と異なり、ロックファイルを更新しないため、再現性がある。
 
 .github/workflows/dependency-review.yml
@@ -369,7 +368,8 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly  # Dockerfile のベースイメージ(ダイジェストで固定)を更新する
+      interval: weekly
+  # Dockerfile のベースイメージ(ダイジェストで固定)を更新する
   - package-ecosystem: docker
     directory: /
     schedule:
@@ -412,7 +412,7 @@ updates:
 |---|---|---|
 | Code scanning: CodeQL analysis | Set up > Default。実行契機はプルリクエストと main への push | 本書 2.4、2.5 |
 
-3.6 のワークフローが main に入った後に有効にする。対象言語は自動で検出され、当初は GitHub Actions(ワークフロー)が解析される。有効化後、main 上で CodeQL の解析(Analyze (actions))が成功したことを確認した【実機】。
+3.6 のワークフローが main に入った後に有効にする。対象言語は自動で検出され、当初は GitHub Actions(ワークフロー)が解析される。有効化後、main 上で CodeQL の解析(Analyze (actions)、コードの追加後は Analyze (javascript-typescript) も)が成功したことを確認した【実機】。
 
 ### 3.8 ルールセット(第2段階):必須チェックの追加
 
@@ -444,7 +444,7 @@ DS-930 2.4「A. プロジェクト開始前チェックリスト」の「③ リ
 
 ## 5. 本 PoC での適用状況
 
-2026年12月20日時点。
+2026年12月25日時点。
 
 | 項目 | 状況 |
 |---|---|
@@ -452,12 +452,12 @@ DS-930 2.4「A. プロジェクト開始前チェックリスト」の「③ リ
 | ルールセット(第1段階) | 適用済み【実機】。承認数0(本書 2.2) |
 | 一般設定、セキュリティ機能、Actions の設定 | 適用済み【実機】 |
 | 設定ファイル一式 | 適用済み(プルリクエスト #2)【実機】 |
-| CodeQL | 適用済み(Default setup、解析対象は GitHub Actions)【実機】 |
+| CodeQL | 適用済み(Default setup、解析対象は GitHub Actions と JavaScript/TypeScript)【実機】 |
 | ルールセット(第2段階) | 必須チェック3件と Require code scanning results(CodeQL)を適用済み【実機】 |
-| CD、コンテナイメージスキャン、イメージの SBOM・artifact attestation | 配置済み(cd.yml、Issue #24)【実機:配置】。GitHub Container Registry への登録と来歴の証明は、最初のリリースのタグで動作を確認する |
+| CD、コンテナイメージスキャン、イメージの SBOM・artifact attestation | 適用済み(cd.yml)【実機】。v1.0.0 のタグで、GitHub Container Registry への登録と来歴の証明まで動作することを確認した([リリースノート](../release/release-notes-v1.0.0.md) 3章) |
 | CBOM、CODEOWNERS | 未適用 |
 
 ## 6. 参考資料
 
-- 出典:「AI駆動開発実践ガイドブック(DS-930)」(デジタル庁)(https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79)1.5.1、1.6.6、2.1.1、2.3.6、2.4 を加工して作成。公共データ利用規約(第1.0版)に基づき利用した
+- 出典:「AI駆動開発実践ガイドブック(DS-930)」(デジタル庁)(https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79)1.5.1、1.6.6、2.1.2、2.3.6、2.4 を加工して作成。公共データ利用規約(第1.0版)に基づき利用した
 - GitHub Docs: Rulesets、Code scanning(CodeQL)、Secret scanning、Dependabot、Dependency review、Security hardening for GitHub Actions

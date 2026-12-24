@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 第1.1版 |
+| 版 | 第1.2版 |
 | 対応する Issue | #40(テスト11) |
 | 根拠 | DS-930 1.7.1 表18、1.7.2 表19、2.4 B ④ |
 | 関連文書 | [受入基準](../requirements/acceptance-criteria.md)、[テストケース一覧](../design/test-cases.md)、[ミューテーションテストの結果](mutation-testing.md) |
@@ -25,9 +25,9 @@
 
 ## 3. カバレッジ
 
-npm run test -- --coverage(@vitest/coverage-v8)による。閾値は vitest.config.ts に設定し、下回る場合は CI が失敗する。
+npm run test -- --coverage(@vitest/coverage-v8)による。しきい値は vitest.config.ts に設定し、下回る場合は CI が失敗する。
 
-| 対象 | 分岐の網羅率 | 閾値 | 行の網羅率 |
+| 対象 | 分岐の網羅率 | しきい値 | 行の網羅率 |
 |---|---|---|---|
 | 全体 | 96.96%(256/264) | 80% | 98.59% |
 | src/domain(ドメインの関数) | 100%(27/27) | 90% | 100% |
@@ -38,7 +38,7 @@ npm run test -- --coverage(@vitest/coverage-v8)による。閾値は vitest.conf
 
 ## 4. 受入基準とテストの対応表
 
-`node scripts/trace-acceptance.mjs` で作成した。受入基準の ID ごとに、テストケース一覧で対応するテストケースと、その ID 又はテストケースの ID を名前・本文に含むテストのファイル(tests/ からの相対パス)を示す。自動テストのないテストケースは、確認方法を示す。
+`node scripts/trace-acceptance.mjs` で作成した(2026年12月25日に再作成し、品質確認(#55)で追加したテストを反映)。受入基準の ID ごとに、テストケース一覧で対応するテストケースと、その ID 又はテストケースの ID を名前・本文に含むテストのファイル(tests/ からの相対パス)を示す。自動テストのないテストケースは、確認方法を示す。
 
 | 受入基準 | テストケース | テストのファイル |
 |---|---|---|
@@ -52,7 +52,7 @@ npm run test -- --coverage(@vitest/coverage-v8)による。閾値は vitest.conf
 | REQ-004-1 | TC-052 | unit/routes/auth-guard.test.ts |
 | REQ-005-1 | TC-054、TC-138 | e2e/auth.spec.ts<br>e2e/purchase.spec.ts |
 | REQ-005-2 | TC-055、TC-056 | e2e/session.spec.ts<br>unit/routes/auth-guard.test.ts |
-| REQ-025-1 | TC-057、TC-058 | e2e/session.spec.ts<br>unit/routes/security.test.ts |
+| REQ-025-1 | TC-057、TC-058 | e2e/session.spec.ts<br>unit/routes/quality-fixes.test.ts<br>unit/routes/security.test.ts |
 | REQ-006-1 | TC-059、TC-060 | unit/auth/session.test.ts<br>unit/routes/auth-guard.test.ts<br>TC-060:手動 |
 | REQ-006-2 | TC-061 | unit/auth/session.test.ts<br>unit/routes/auth-guard.test.ts |
 | REQ-007-1 | TC-070 | e2e/sales.spec.ts<br>unit/routes/sales.test.ts<br>unit/services/sales.test.ts |
@@ -73,10 +73,10 @@ npm run test -- --coverage(@vitest/coverage-v8)による。閾値は vitest.conf
 | REQ-011-1 | TC-006、TC-100、TC-101 | e2e/purchase.spec.ts<br>unit/domain/purchase.test.ts<br>unit/routes/confirm-page.test.ts |
 | REQ-011-2 | TC-102 | e2e/purchase.spec.ts<br>unit/domain/purchase.test.ts |
 | REQ-012-1 | TC-103、TC-104 | e2e/commit.spec.ts<br>e2e/purchase.spec.ts<br>unit/routes/confirm-page.test.ts |
-| REQ-013-1 | TC-106、TC-107 | e2e/commit.spec.ts<br>unit/routes/purchase-commit.test.ts |
+| REQ-013-1 | TC-106、TC-107 | e2e/commit.spec.ts<br>unit/routes/purchase-commit.test.ts<br>unit/routes/quality-fixes.test.ts |
 | REQ-013-2 | TC-108 | e2e/commit.spec.ts<br>unit/routes/purchase-commit.test.ts |
 | REQ-013-3 | TC-109 | unit/routes/history.test.ts<br>unit/routes/purchase-commit.test.ts |
-| REQ-014-1 | TC-110、TC-111 | unit/routes/purchase-recheck.test.ts |
+| REQ-014-1 | TC-110、TC-111 | unit/routes/purchase-recheck.test.ts<br>unit/routes/quality-fixes.test.ts |
 | REQ-014-2 | TC-112 | e2e/recheck.spec.ts<br>unit/routes/purchase-recheck.test.ts |
 | REQ-015-1 | TC-113、TC-114 | unit/routes/purchase-recheck.test.ts |
 | REQ-015-2 | TC-115 | unit/routes/purchase-recheck.test.ts |
