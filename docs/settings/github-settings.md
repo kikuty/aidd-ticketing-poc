@@ -5,7 +5,7 @@
 | 版 | 第1.4版 |
 | 作成日 | 2026年12月19日 |
 | 最終更新日 | 2026年12月24日 |
-| 改訂履歴 | 第1.0版:初版。第1.1版:企画書第1.2版(ログイン、DB、コンテナの追加)に合わせて更新。第1.2版:ci.yml の実装工程の開始前用のスキップ条件の削除を反映。第1.3版:CD(cd.yml)、コンテナイメージスキャン、イメージの SBOM、artifact attestation、Dependabot の docker の追加を反映。第1.4版:「GitHub・Codex の設定」を「GitHub の設定」と「Codex の設定」に分割(設定の内容は変更なし) |
+| 改訂履歴 | 第1.0版:初版。第1.1版:企画書第1.2版(ログイン、DB、コンテナの追加)に合わせて更新。第1.2版:ci.yml の実装工程の開始前用のスキップ条件の削除を反映。第1.3版:CD(cd.yml)、コンテナイメージスキャン、イメージの SBOM、artifact attestation、Dependabot の docker の追加を反映。第1.4版:「GitHub・Codex の設定」を「GitHub の設定」と「Codex の設定」に分割。3.6 の留意事項から、package.json がない間(実装工程の開始前)の記載を削除 |
 | 参照基準 | デジタル庁「AI駆動開発実践ガイドブック」(DS-930)版1.0 |
 | 参照した公式情報 | GitHub Docs(2026年12月19日時点) |
 
@@ -398,13 +398,11 @@ updates:
 
 留意事項は次のとおり。
 
-- ci.yml は、package.json がない間(実装工程の開始前)は各手順をスキップする。スキップしたジョブも成功として扱われるため、それまでの必須チェックの合格は検査を伴わない。
 - CodeQL は本書 3.7 の Default setup で動かすため、ワークフローファイルは置かない。解析条件を細かく変える場合は Advanced setup(codeql.yml)に切り替える。
 - dependency-review.yml は、中程度(moderate)以上の脆弱性がある依存関係を追加するプルリクエストを失敗させる。拒否するライセンス(deny-licenses。本例ではコピーレフト型の GPL-3.0、AGPL-3.0 系)は本 PoC での例であり、組織の OSS 利用方針に合わせる。なお、deny-licenses は v5.0.1 の時点で非推奨(次のメジャー版で削除の可能性あり)とされているため、組織の方針が許可するライセンスの一覧で定まる場合は allow-licenses に切り替える【机上】。
 - SBOM は、DS-930 2.3.6 ⑥のとおりプルリクエストごとに生成し、アーティファクトとして保存する。公表後の脆弱性との継続的な照合は、Dependabot alerts が依存関係グラフを対象に行う。
 - いずれのワークフローも GITHUB_TOKEN の権限を contents: read に限り、シークレットを使わない。CD のワークフロー(cd.yml)は、プルリクエストと main への push ではイメージのビルド・起動確認・脆弱性スキャン・SBOM の生成だけを行い、リリースのタグ(v*)の push の時だけ publish ジョブで GitHub Container Registry への登録と来歴の証明を行う。packages: write(と来歴の証明に要る id-token: write、attestations: write)は publish ジョブにのみ付与する。公開環境へのデプロイ(オプション)でシークレットが必要な場合は、Environments に保存する。
 - プルリクエストテンプレートの「AI の利用」は、AI 利用ログの代替とする(企画書10章 No.4)。指示(プロンプト)の原文は記載しない。
-- Dependabot の npm の更新は、package.json がない間は失敗する(推測)。
 
 マージ前に、lint-test、e2e、dependency-review、sbom の各チェックが成功し、Codex のレビューが投稿されたことを確認した【実機】。
 
