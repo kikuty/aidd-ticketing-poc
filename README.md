@@ -121,7 +121,7 @@ DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれ�
 | 品質確認 | [品質確認とリリースの判定の記録](docs/quality/release-check.md) |
 | リリース | [リリースノート](docs/release/release-notes-v1.0.0.md)、[変更履歴](CHANGELOG.md)、[AI の利用の要約](docs/release/ai-usage-summary.md) |
 
-<p align="center"><img src="docs/images/results.png" width="100%" alt="開発の実績。AI(Claude Code)が作り、別の AI(Codex)が検証し、人が判断する。マージしたプルリクエスト44件、機能要求27件、自動テスト243件、修正した不具合6件。TypeScript のコードはアプリケーション1,844行、テスト3,655行。ミューテーションスコア97.21%。v1.0.0 のリリース時点の値。"></p>
+<p align="center"><img src="docs/images/results.png" width="100%" alt="開発の実績。マージしたプルリクエスト44件、機能要求27件、自動テスト243件、修正した不具合6件。TypeScript のコードはアプリケーション1,844行、テスト3,655行。ミューテーションスコア97.21%。v1.0.0 のリリース時点の値。"></p>
 
 <details>
 <summary>数値の数え方</summary>
