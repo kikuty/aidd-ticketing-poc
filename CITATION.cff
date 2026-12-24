@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "このリポジトリを引用する場合は、次の情報を用いてください。"
+message: "本リポジトリを引用する場合は、次の情報を用いること。"
 title: "aidd-ticketing-poc: デジタル庁「AI駆動開発実践ガイドブック」(DS-930)に基づく Claude Code・GitHub・Codex の構成と設定の実践例"
 type: software
 authors:
@@ -7,9 +7,9 @@ authors:
     given-names: Yoshinao
 repository-code: "https://github.com/kikuty/aidd-ticketing-poc"
 abstract: >-
-  デジタル庁「AI駆動開発実践ガイドブック」(DS-930)を「読む」から「動かす」へ進める試み。
-  Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の構成と設定を
-  設定値まで具体化し、その環境の上でチケット発券システムの PoC を開発する。
+  デジタル庁が公開した「AI駆動開発実践ガイドブック」(DS-930)に沿って、
+  Claude Code(実装)・GitHub(CI/CD)・Codex(レビュー)の構成の設定値等を具体化し、
+  架空のチケット発券システムの PoC の開発を実際に行った。
 keywords:
   - ai-driven-development
   - claude-code
@@ -21,4 +21,5 @@ keywords:
 license:
   - MIT
   - CC-BY-4.0
-date-released: "2026-12-20"
+version: "1.0.0"
+date-released: "2026-12-22"
