@@ -2,7 +2,11 @@
 
 [![CI](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/kikuty/aidd-ticketing-poc)](https://github.com/kikuty/aidd-ticketing-poc/commits/main) [![Based on DS-930](https://img.shields.io/badge/based%20on-DS--930-0b3d91)](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](docs/LICENSE.md)
 
-**本リポジトリでは、デジタル庁が公開した「AI駆動開発実践ガイドブック」(DS-930)に沿って、[Claude Code](docs/settings/claude-code-settings.md)(実装)・[GitHub](docs/settings/github-settings.md)(CI/CD)・[Codex](docs/settings/codex-settings.md)(レビュー)の構成の設定値等を具体化し、[PoC](docs/planning/planning.md) の開発を実際に行った。**
+**デジタル庁「AI駆動開発実践ガイドブック」(DS-930)に沿って AI 駆動開発を行うための、具体的な設定例を公開するリポジトリである。設定例を用いて、[PoC](docs/planning/planning.md) の開発を企画からリリースまで実際に行った。**
+
+- 📘 **[Claude Code の設定例](docs/settings/claude-code-settings.md)**(実装):権限ルール、サンドボックス、フック、AGENTS.md
+- 📘 **[GitHub の設定例](docs/settings/github-settings.md)**(CI/CD):ルールセット、必須チェック、Actions、CodeQL
+- 📘 **[Codex の設定例](docs/settings/codex-settings.md)**(レビュー):レビュー観点、コードレビューの設定手順
 
 ## 1. DS-930 と、このリポジトリの関係
 
@@ -136,14 +140,14 @@ v1.0.0 のリリース作業の完了時点([プルリクエスト #60](https://
 
 ## English summary
 
-This repository follows the *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) published by the Digital Agency of Japan.
-It shows one example of how to turn the guidebook into concrete settings for **Claude Code** (implementation), **GitHub** (CI/CD), and **OpenAI Codex** (review). A small ticketing system was then developed with these settings as a proof of concept, from planning through the v1.0.0 release.
+This repository publishes concrete example settings for AI-driven development that follows the *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) by the Digital Agency of Japan.
+The examples cover **Claude Code** (implementation), **GitHub** (CI/CD), and **OpenAI Codex** (review). A small ticketing system was developed with these settings as a proof of concept, from planning through the v1.0.0 release.
 
 - **A concrete example with three widely used technologies**: Claude Code implements, GitHub runs CI/CD, and Codex reviews as a separate AI.
 - **Eight mechanisms for using AI safely**: instructions and skills define how the AI works; permission rules, a sandbox, and hooks restrict prohibited operations; required checks, a ruleset, and reviews verify changes before they reach main.
 - **Faithful to DS-930**: the settings build on the guidebook's sample settings and templates, and the reason for each change is documented.
 
-The settings documents are written in Japanese: [Claude Code](docs/settings/claude-code-settings.md), [GitHub](docs/settings/github-settings.md), and [Codex](docs/settings/codex-settings.md).
+The example settings are documented in Japanese: [Claude Code example settings](docs/settings/claude-code-settings.md), [GitHub example settings](docs/settings/github-settings.md), and [Codex example settings](docs/settings/codex-settings.md).
 
 ## ライセンス
 
