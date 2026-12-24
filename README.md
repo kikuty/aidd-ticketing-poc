@@ -79,6 +79,8 @@ flowchart TB
 
 本 PoC の目的は、システムの開発そのものではなく、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を実際に適用し、機能するかを確かめることにある。詳細は[企画書](docs/planning/planning.md)に示す。
 
+<p align="center"><img src="docs/images/screens.png" width="100%" alt="主な画面と遷移。ログイン画面から販売画面、確認画面、完了画面へ進む。確認画面と完了画面からは販売画面へ戻れる。販売画面と購入履歴画面は相互に移動できる。"></p>
+
 | 項目 | 内容 |
 |---|---|
 | 題材 | 架空のチケット発券システム。ログインした利用者が公演・券種・枚数(1〜4枚)を選び、確認画面を経て購入を確定する Web アプリケーション。ログイン・販売・確認・完了・購入履歴の5画面からなり、券種ごとの残席と1利用者あたりの購入上限を管理する |
@@ -94,7 +96,8 @@ flowchart TB
 | 企画 | [企画書](docs/planning/planning.md) |
 | 要件定義 | [要件定義書](docs/requirements/requirements.md)、[受入基準](docs/requirements/acceptance-criteria.md) |
 | 設計 | [アーキテクチャ設計書](docs/design/architecture.md)、[データモデル](docs/design/data-model.md)、[ADR](docs/design/adr/)、[テストケース一覧](docs/design/test-cases.md) |
-| 実装・テスト | [テスト結果の記録](docs/quality/test-report.md)、[ミューテーションテストの結果](docs/quality/mutation-testing.md) |
+| 実装 | [ソースコード](src/)、[テーブル定義書](docs/design/db-schema.md)、[Dockerfile](Dockerfile) |
+| テスト | [テストコード](tests/)、[テスト結果の記録](docs/quality/test-report.md)、[ミューテーションテストの結果](docs/quality/mutation-testing.md) |
 | 品質確認 | [品質確認とリリースの判定の記録](docs/quality/release-check.md) |
 | リリース | [リリースノート](docs/release/release-notes-v1.0.0.md)、[変更履歴](CHANGELOG.md)、[AI の利用の要約](docs/release/ai-usage-summary.md) |
 
