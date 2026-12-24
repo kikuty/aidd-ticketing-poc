@@ -5,7 +5,7 @@
 **本リポジトリでは、デジタル庁が公開した「AI駆動開発実践ガイドブック」(DS-930)に沿って、
 Claude Code(実装)・GitHub(CI/CD)・Codex(レビュー)の構成の設定値等を具体化し、 [PoC](docs/planning/planning.md) の開発を実際に行った**
 
-## DS-930 と、このリポジトリの関係
+## 1. DS-930 と、このリポジトリの関係
 
 DS-930 は、政府情報システムの開発に AI コーディングエージェントを取り入れるための実践的なガイドブックである。扱う情報の区分、権限とサンドボックス、CI/CD、レビューまでを一貫した考え方で整理し、Claude Code の設定例や AGENTS.md のテンプレートまで示している。AI に開発を任せる際に「何を守るべきか」を、原則から設定例まで一つの文書で示している点に、大きな価値がある。
 
@@ -17,7 +17,7 @@ DS-930 は、政府情報システムの開発に AI コーディングエージ
 - **AI 利用の安全性を守る8つの仕組み**:指示・スキルで AI の作業の進め方を定め、権限ルール・サンドボックス・フックで禁止操作を制限し、必須チェック・ルールセット・レビューで main に反映する前の変更を確認する
 - **DS-930 に忠実に**:DS-930 の設定例・テンプレートを踏まえつつ、変更点には理由を明記した
 
-## 開発環境の全体構成
+## 2. 開発環境の全体構成
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "lineColor": "#64748b", "primaryTextColor": "#0f172a", "edgeLabelBackground": "#ffffff"}, "flowchart": {"curve": "basis", "wrappingWidth": 240}}}%%
@@ -75,7 +75,27 @@ flowchart TB
 | ⑦ ルールセット | main への直接 push と force push を禁止し、必須チェックの合格とレビューコメントの解決を経た変更だけをマージできるようにする | [GitHub の設定](docs/settings/github-settings.md) 2〜3章 |
 | ⑧ レビュー | 実装とは別の AI(Codex)が、AGENTS.md の Code Review Rules に基づいてプルリクエストをレビューする | [Codex の設定](docs/settings/codex-settings.md) 2〜3章 |
 
-## 開発した PoC の概要
+## 3. 具体的な設定例
+
+DS-930 の考え方を、Claude Code・GitHub・Codex のどの画面・ファイルで、どの値に設定するかまで具体化した。
+設定の理由と、実際に動作を確かめた範囲も示しており、自分のリポジトリで AI 駆動開発を始める際の出発点として使える。
+
+| 文書 | 内容 |
+|---|---|
+| [Claude Code の設定](docs/settings/claude-code-settings.md) | 組織の管理設定、プロジェクト設定(.claude/settings.json)、フック、AGENTS.md・CLAUDE.md、利用ログ |
+| [GitHub の設定](docs/settings/github-settings.md) | DS-930 の要求と設定の対応、ルールセット・セキュリティ機能・Actions・CodeQL の設定手順 |
+| [Codex の設定](docs/settings/codex-settings.md) | DS-930 の要求と設定の対応、レビュー観点(AGENTS.md の Code Review Rules)、コードレビューの設定手順 |
+
+### 主な設定ファイル
+
+| ファイル | 役割 |
+|---|---|
+| [AGENTS.md](AGENTS.md) | AI への共通の指示(Claude Code・Codex)とレビュー観点 |
+| [CLAUDE.md](CLAUDE.md) | Claude Code 固有の指示(AGENTS.md を読み込む) |
+| [.claude/settings.json](.claude/settings.json) | Claude Code の権限ルール、サンドボックス、フックの登録 |
+| [.github/workflows/](.github/workflows/) | CI(lint・テスト・E2E)、依存関係レビュー、SBOM の生成 |
+
+## 4. 開発した PoC の概要
 
 本 PoC の目的は、システムの開発そのものではなく、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を実際に適用し、機能するかを確かめることにある。詳細は[企画書](docs/planning/planning.md)に示す。
 
@@ -89,7 +109,7 @@ flowchart TB
 | 技術スタック | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
 | 主な検証観点 | ブランチ保護による直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限設定による禁止事項の強制、要求から実装・テストまでの追跡 |
 
-## 工程と主な成果物
+## 5. 工程と主な成果物
 
 | 工程 | 主な成果物 |
 |---|---|
@@ -100,23 +120,6 @@ flowchart TB
 | テスト | [テストコード](tests/)、[テスト結果の記録](docs/quality/test-report.md)、[ミューテーションテストの結果](docs/quality/mutation-testing.md) |
 | 品質確認 | [品質確認とリリースの判定の記録](docs/quality/release-check.md) |
 | リリース | [リリースノート](docs/release/release-notes-v1.0.0.md)、[変更履歴](CHANGELOG.md)、[AI の利用の要約](docs/release/ai-usage-summary.md) |
-
-## 具体的な設定例
-
-| 文書 | 内容 |
-|---|---|
-| [Claude Code の設定](docs/settings/claude-code-settings.md) | 組織の管理設定、プロジェクト設定(.claude/settings.json)、フック、AGENTS.md・CLAUDE.md、利用ログ |
-| [GitHub の設定](docs/settings/github-settings.md) | DS-930 の要求と設定の対応、ルールセット・セキュリティ機能・Actions・CodeQL の設定手順 |
-| [Codex の設定](docs/settings/codex-settings.md) | DS-930 の要求と設定の対応、レビュー観点(AGENTS.md の Code Review Rules)、コードレビューの設定手順 |
-
-## 主な設定ファイル
-
-| ファイル | 役割 |
-|---|---|
-| [AGENTS.md](AGENTS.md) | AI への共通の指示(Claude Code・Codex)とレビュー観点 |
-| [CLAUDE.md](CLAUDE.md) | Claude Code 固有の指示(AGENTS.md を読み込む) |
-| [.claude/settings.json](.claude/settings.json) | Claude Code の権限ルール、サンドボックス、フックの登録 |
-| [.github/workflows/](.github/workflows/) | CI(lint・テスト・E2E)、依存関係レビュー、SBOM の生成 |
 
 ## English summary
 
