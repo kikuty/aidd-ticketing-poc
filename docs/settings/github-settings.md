@@ -194,7 +194,7 @@ DS-930 2.3.6 ⑤ 表33 を転記し、本 PoC の設定の列を加えた。
 本章は、上から順に行う。順序の理由は次のとおり。
 
 - ブランチ保護(3.2)は、既定ブランチができた直後に設定し、直接 push できる期間を最小にする。
-- 必須チェックは、画面の候補に表示される実行済みのチェックから選ぶのが確実であるため、ブランチ保護は必須チェックを除くルール(3.2)と、ワークフローを一度実行した後の必須チェック(3.8)の2段階で設定する。Require code scanning results も、CodeQL を有効にする(3.7)前に設定すると、ツールが未設定であるためにマージが止まり、3.6 のプルリクエストをマージできなくなる。このため 4.8 で追加する。
+- 必須チェックは、画面の候補に表示される実行済みのチェックから選ぶのが確実であるため、ブランチ保護は必須チェックを除くルール(3.2)と、ワークフローを一度実行した後の必須チェック(3.8)の2段階で設定する。Require code scanning results も、CodeQL を有効にする(3.7)前に設定すると、ツールが未設定であるためにマージが止まり、3.6 のプルリクエストをマージできなくなる。このため 3.8 で追加する。
 - Actions の権限(3.5)は、ワークフローの追加(3.6)より前に絞り、最初の実行から最小権限で動かす。
 - CodeQL の Default setup(GitHub が解析の設定を自動で決める方式。3.7)は、ワークフロー(GitHub Actions)も解析対象となるため、3.6 の後であれば有効にできる【実機】。TypeScript は、コードが入った時点で解析対象に加わる(推測)。
 
@@ -209,7 +209,7 @@ DS-930 2.3.6 ⑤ 表33 を転記し、本 PoC の設定の列を加えた。
 | オブジェクト形式 | SHA-1(既定値。SHA-256 を選ばない)【実機】 |
 | Add a README file | 有効(初回コミットを README のみとする) |
 
-README のみの初回コミットは既定ブランチに直接作成される。DS-930 2.3.6 ①は直接プッシュを禁止しているが、空のリポジトリには保護対象のブランチがないため、これを唯一の例外とし、直ちに 4.2 を行う。
+README のみの初回コミットは既定ブランチに直接作成される。DS-930 2.3.6 ①は直接プッシュを禁止しているが、空のリポジトリには保護対象のブランチがないため、これを唯一の例外とし、直ちに 3.2 を行う。
 
 ### 3.2 ルールセット(第1段階)(Settings > Rulesets > Rulesets > New ruleset > New branch ruleset)
 
@@ -221,7 +221,7 @@ README のみの初回コミットは既定ブランチに直接作成される�
 | Target branches | Include default branch |
 | Rules | 本書 2.2 の表のとおり(Require status checks to pass と Require code scanning results を除く) |
 
-この段階では Require status checks to pass と Require code scanning results を設定しない(いずれも 4.8 で追加する)。
+この段階では Require status checks to pass と Require code scanning results を設定しない(いずれも 3.8 で追加する)。
 
 ### 3.3 リポジトリの一般設定(Settings > General)
 
@@ -241,7 +241,7 @@ README のみの初回コミットは既定ブランチに直接作成される�
 | Dependabot security updates | 有効【実機】 | 本書 2.8 |
 | Secret Protection: Secret scanning、Push protection | 有効【実機】 | 本書 2.4 |
 
-CodeQL は 4.7 で有効にする。
+CodeQL は 3.7 で有効にする。
 
 ### 3.5 Actions の設定(Settings > Actions > General)
 
