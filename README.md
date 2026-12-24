@@ -14,7 +14,7 @@ DS-930 は、政府情報システムの開発に AI コーディングエージ
 本リポジトリは、その具体化の一例を示す。
 
 - **市中で広く使われている3つの技術の具体例**:Claude Code が実装し、GitHub が CI/CD を担い、Codex が実装とは別の AI としてレビューを行う
-- **AI 利用の安全性を守る仕組み**:AI への指示(AGENTS.md)に加え、権限ルール・サンドボックス・フック・ルールセット・必須チェックにより、禁止操作を制限する
+- **AI 利用の安全性を守る8つの仕組み**:指示・スキルで AI の作業の進め方を定め、権限ルール・サンドボックス・フックで禁止操作を制限し、必須チェック・ルールセット・レビューで main に反映する前の変更を確認する
 - **DS-930 に忠実に**:DS-930 の設定例・テンプレートを踏まえつつ、変更点には理由を明記した
 
 ## 開発環境の全体構成
@@ -26,48 +26,54 @@ flowchart TB
 
     subgraph CC["Claude Code ─ 実装"]
         direction LR
-        Ins["📄 指示<br/>AGENTS.md・CLAUDE.md"]
-        Skill["🧩 スキル<br/>工程別の手順"]
-        Perm["🔒 権限ルール・サンドボックス<br/>操作を許可・確認・拒否"]
-        Hook["🪝 フック<br/>危険なコマンドを実行前に遮断"]
-        Ship["📤 push・<br/>プルリクエストの作成"]
-        Ins ~~~ Skill ~~~ Perm ~~~ Hook ~~~ Ship
+        Ins["① 📄 指示<br/>AGENTS.md・CLAUDE.md"]
+        Skill["② 🧩 スキル<br/>変更の自己点検"]
+        Perm["③ 🔒 権限ルール<br/>操作を許可・確認・拒否"]
+        Box["④ 📦 サンドボックス<br/>読み書きの場所や通信先を制限"]
+        Hook["⑤ 🪝 フック<br/>危険なコマンドを実行前に遮断"]
+        Ins ~~~ Skill ~~~ Perm ~~~ Box ~~~ Hook
     end
 
     subgraph GH["GitHub ─ 正本の保存・CI/CD"]
         direction LR
         PR["🔀 プルリクエスト"]
-        Chk["✅ マージ前のチェック<br/>lint・型検査・テスト・E2E<br/>依存関係・CodeQL"]
+        Chk["⑥ ✅ 必須チェック<br/>lint・型検査・テスト・E2E<br/>依存関係・CodeQL"]
+        Rule["⑦ 🛡️ ルールセット<br/>main への直接 push を禁止"]
         Main[("🌿 main")]
-        PR --> Chk -- "🛡️ ルールセット<br/>人がマージ" --> Main
+        PR --> Chk --> Rule -- "人がマージ" --> Main
     end
 
-    CX["OpenAI Codex ─ 独立レビュー<br/>Code Review Rules に基づく"]
+    subgraph CX["OpenAI Codex ─ レビュー"]
+        Rev["⑧ 🔍 レビュー<br/>Code Review Rules に基づく"]
+    end
 
     Dev -- "指示・承認" --> CC
-    CC --> GH
+    CC -- "push・<br/>プルリクエストの作成" --> GH
     GH <-. "レビュー・指摘" .-> CX
 
     classDef ai fill:#eef2ff,stroke:#6366f1,stroke-width:1.5px,color:#1e1b4b,rx:10,ry:10
     classDef gh fill:#ecfdf5,stroke:#10b981,stroke-width:1.5px,color:#064e3b,rx:10,ry:10
     classDef rv fill:#fff7ed,stroke:#f97316,stroke-width:1.5px,color:#7c2d12,rx:10,ry:10
     classDef person fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
-    class Ins,Skill,Perm,Hook,Ship ai
-    class PR,Chk,Main gh
-    class CX rv
+    class Ins,Skill,Perm,Box,Hook ai
+    class PR,Chk,Rule,Main gh
+    class Rev rv
     class Dev person
     style CC fill:#f5f7ff,stroke:#a5b4fc,stroke-width:1px,color:#3730a3
     style GH fill:#f0fdf8,stroke:#6ee7b7,stroke-width:1px,color:#065f46
+    style CX fill:#fffaf5,stroke:#fdba74,stroke-width:1px,color:#9a3412
 ```
 
 | 仕組み | 役割 | 具体的な設定例 |
 |---|---|---|
-| 指示(AGENTS.md・CLAUDE.md) | 規約、コマンド、禁止事項、作業を止める条件を AI に伝える。ただし強制力はない | [Claude Code の設定](docs/settings/claude-code-settings.md) 4章 |
-| スキル | 要件定義、設計等の工程ごとの手順を定め、人が呼び出して使う | [Claude Code の設定](docs/settings/claude-code-settings.md) 5章 |
-| 権限ルール・サンドボックス | AI が行う操作を、許可・都度確認・拒否に分ける(例:認証情報の読取りと force push は拒否、git push は都度確認)。サンドボックスは、コマンドが読める場所と通信先を OS の機能で制限する | [Claude Code の設定](docs/settings/claude-code-settings.md) 2〜3章 |
-| フック | コマンドの実行直前に自動で動くスクリプト。本番環境への接続を含むコマンドを検出して止める | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.3 |
-| ルールセット・必須チェック | main への直接 push を禁止し、CI と CodeQL の合格、レビューコメントの解決をマージの条件にする | [GitHub の設定](docs/settings/github-settings.md) 2〜3章 |
-| 独立レビュー(Codex) | 実装とは別の AI が、AGENTS.md の Code Review Rules に基づいてプルリクエストをレビューする | [Codex の設定](docs/settings/codex-settings.md) 2〜3章 |
+| ① 指示 | AGENTS.md・CLAUDE.md で、規約、コマンド、禁止事項、作業を止める条件を AI に伝える。ただし強制力はない | [Claude Code の設定](docs/settings/claude-code-settings.md) 4章 |
+| ② スキル | Claude Code に標準で備わる /code-review・/security-review で、変更を自己点検する。CLAUDE.md の指示に基づき、プルリクエストの作成前に Claude Code が自ら呼び出す | [Claude Code の設定](docs/settings/claude-code-settings.md) 4章 |
+| ③ 権限ルール | AI が行う操作を、許可・都度確認・拒否に分ける(例:認証情報の読取りと force push は拒否、git push は都度確認) | [Claude Code の設定](docs/settings/claude-code-settings.md) 2〜3章 |
+| ④ サンドボックス | コマンドが読み書きできる場所や通信先等を、OS の機能で制限する | [Claude Code の設定](docs/settings/claude-code-settings.md) 2〜3章 |
+| ⑤ フック | コマンドの実行直前に自動で動くスクリプト。本番環境への接続を含むコマンドを検出して止める | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.3 |
+| ⑥ 必須チェック | プルリクエストごとに lint、型検査、テスト、E2E、依存関係の検査、CodeQL を自動で実行し、合格をマージの条件にする | [GitHub の設定](docs/settings/github-settings.md) 2〜3章 |
+| ⑦ ルールセット | main への直接 push と force push を禁止し、必須チェックの合格とレビューコメントの解決を経た変更だけをマージできるようにする | [GitHub の設定](docs/settings/github-settings.md) 2〜3章 |
+| ⑧ レビュー | 実装とは別の AI(Codex)が、AGENTS.md の Code Review Rules に基づいてプルリクエストをレビューする | [Codex の設定](docs/settings/codex-settings.md) 2〜3章 |
 
 ## 開発した PoC の概要
 
@@ -77,26 +83,20 @@ flowchart TB
 |---|---|
 | 題材 | 架空のチケット発券システム。ログインした利用者が公演・券種・枚数(1〜4枚)を選び、確認画面を経て購入を確定する Web アプリケーション。ログイン・販売・確認・完了・購入履歴の5画面からなり、券種ごとの残席と1利用者あたりの購入上限を管理する |
 | 開発の種別 | 新規開発(既存のシステム・コード・データなし)。DS-930 のうち既存のコードの改修を前提とする記載は、[企画書](docs/planning/planning.md) 2.1 のとおり読み替える。実装計画の承認、テスト駆動開発、不具合の修正の手順は DS-930 のとおり行う |
-| 進め方 | PoC であっても、DS-930 の7工程(企画、要件定義、設計、実装、テスト、品質確認、リリース)を省略せずに進める。各工程の成果物はプルリクエストで提出し、Codex の独立レビューと人の確認を経て受け入れる |
+| 進め方 | PoC であっても、DS-930 の7工程(企画、要件定義、設計、実装、テスト、品質確認、リリース)を省略せずに進める。各工程の成果物はプルリクエストで提出し、Codex のレビューと人の確認を経て受け入れる |
 | 技術スタック | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
 | 主な検証観点 | ブランチ保護による直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限設定による禁止事項の強制、要求から実装・テストまでの追跡 |
 
-> **注記**:題材のシステムは、プロセスと設定の検証を分かりやすく示すことを優先し、最低限の機能に絞っている。キャンセル・払戻し、決済、利用者の新規登録、管理画面等は扱わない(企画書9章)。
+## 工程と主な成果物
 
-## 進捗
-
-DS-930 の工程に沿って進め、2026年12月22日に v1.0.0 のリリースまで完了した。
-
-| 工程 | 状況 | 主な成果物 |
-|---|---|---|
-| 企画 | ✅ 完了 | [企画書](docs/planning/planning.md) |
-| 開発環境の構築 | ✅ 完了 | 設定ファイル一式、[具体的な設定例](#具体的な設定例) |
-| 要件定義 | ✅ 完了 | [要件定義書](docs/requirements/requirements.md)、[受入基準](docs/requirements/acceptance-criteria.md) |
-| 設計 | ✅ 完了 | [アーキテクチャ設計書](docs/design/architecture.md)、[データモデル](docs/design/data-model.md)、[ADR](docs/design/adr/)、[テストケース一覧](docs/design/test-cases.md) |
-| Issue 分解 | ✅ 完了 | Issue #16〜#25(実装1〜10)、#40〜#42 |
-| 実装・テスト | ✅ 完了 | アプリケーション、テスト、[テスト結果の記録](docs/quality/test-report.md)、[ミューテーションテストの結果](docs/quality/mutation-testing.md) |
-| 品質確認 | ✅ 完了 | [品質確認とリリースの判定の記録](docs/quality/release-check.md) |
-| リリース | ✅ 完了(v1.0.0) | [リリースノート](docs/release/release-notes-v1.0.0.md)、[変更履歴](CHANGELOG.md)、[AI の利用の要約](docs/release/ai-usage-summary.md)、コンテナイメージ `ghcr.io/kikuty/aidd-ticketing-poc:v1.0.0` |
+| 工程 | 主な成果物 |
+|---|---|
+| 企画 | [企画書](docs/planning/planning.md) |
+| 要件定義 | [要件定義書](docs/requirements/requirements.md)、[受入基準](docs/requirements/acceptance-criteria.md) |
+| 設計 | [アーキテクチャ設計書](docs/design/architecture.md)、[データモデル](docs/design/data-model.md)、[ADR](docs/design/adr/)、[テストケース一覧](docs/design/test-cases.md) |
+| 実装・テスト | [テスト結果の記録](docs/quality/test-report.md)、[ミューテーションテストの結果](docs/quality/mutation-testing.md) |
+| 品質確認 | [品質確認とリリースの判定の記録](docs/quality/release-check.md) |
+| リリース | [リリースノート](docs/release/release-notes-v1.0.0.md)、[変更履歴](CHANGELOG.md)、[AI の利用の要約](docs/release/ai-usage-summary.md) |
 
 ## 具体的な設定例
 
@@ -117,14 +117,14 @@ DS-930 の工程に沿って進め、2026年12月22日に v1.0.0 のリリース
 
 ## English summary
 
-This repository is an attempt to move the Digital Agency of Japan's *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) from "reading" to "running."
-It turns the guidebook's principles into concrete, working settings for three tools, each with a distinct role: **Claude Code** (implementation), **GitHub** (source of truth and CI/CD), and **OpenAI Codex** (independent review). On top of this environment, a minimal ticketing system was developed as a proof of concept, from planning through the v1.0.0 release.
+This repository follows the *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) published by the Digital Agency of Japan.
+It shows one example of how to turn the guidebook into concrete settings for **Claude Code** (implementation), **GitHub** (CI/CD), and **OpenAI Codex** (review). A small ticketing system was then developed with these settings as a proof of concept, from planning through the v1.0.0 release.
 
-- **Guardrails, not just instructions**: in addition to AGENTS.md, permission rules, a sandbox, hooks, rulesets, and required checks enforce what the AI must not do.
-- **Faithful to DS-930**: the guidebook's sample settings and templates are included verbatim, with every change and its rationale documented.
-- **Verified in practice**: the settings are applied to this repository itself, and items confirmed to work are marked 【実機】.
+- **A concrete example with three widely used technologies**: Claude Code implements, GitHub runs CI/CD, and Codex reviews as a separate AI.
+- **Eight mechanisms for using AI safely**: instructions and skills define how the AI works; permission rules, a sandbox, and hooks restrict prohibited operations; required checks, a ruleset, and reviews verify changes before they reach main.
+- **Faithful to DS-930**: the settings build on the guidebook's sample settings and templates, and the reason for each change is documented.
 
-The setup guides are written in Japanese: [Claude Code](docs/settings/claude-code-settings.md), [GitHub](docs/settings/github-settings.md), and [Codex](docs/settings/codex-settings.md).
+The settings documents are written in Japanese: [Claude Code](docs/settings/claude-code-settings.md), [GitHub](docs/settings/github-settings.md), and [Codex](docs/settings/codex-settings.md).
 
 ## ライセンス
 
