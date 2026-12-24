@@ -78,14 +78,14 @@ flowchart TB
 | 題材 | 架空のチケット発券システム。ログインした利用者が公演・券種・枚数(1〜4枚)を選び、確認画面を経て購入を確定する Web アプリケーション。ログイン・販売・確認・完了・購入履歴の5画面からなり、券種ごとの残席と1利用者あたりの購入上限を管理する |
 | 開発の種別 | 新規開発(既存のシステム・コード・データなし)。DS-930 のうち既存のコードの改修を前提とする記載は、[企画書](docs/planning/planning.md) 2.1 のとおり読み替える。実装計画の承認、テスト駆動開発、不具合の修正の手順は DS-930 のとおり行う |
 | 進め方 | PoC であっても、DS-930 の7工程(企画、要件定義、設計、実装、テスト、品質確認、リリース)を省略せずに進める。各工程の成果物はプルリクエストで提出し、Codex の独立レビューと人の確認を経て受け入れる |
-| 技術スタック(予定) | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
+| 技術スタック | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
 | 主な検証観点 | ブランチ保護による直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限設定による禁止事項の強制、要求から実装・テストまでの追跡 |
 
 > **注記**:題材のシステムは、プロセスと設定の検証を分かりやすく示すことを優先し、最低限の機能に絞っている。キャンセル・払戻し、決済、利用者の新規登録、管理画面等は扱わない(企画書9章)。
 
 ## 進捗
 
-DS-930 の工程に沿って進めている(2026年12月時点)。
+DS-930 の工程に沿って進め、2026年12月22日に v1.0.0 のリリースまで完了した。
 
 | 工程 | 状況 | 主な成果物 |
 |---|---|---|
@@ -118,7 +118,7 @@ DS-930 の工程に沿って進めている(2026年12月時点)。
 ## English summary
 
 This repository is an attempt to move the Digital Agency of Japan's *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) from "reading" to "running."
-It turns the guidebook's principles into concrete, working settings for three tools, each with a distinct role: **Claude Code** (implementation), **GitHub** (source of truth and CI/CD), and **OpenAI Codex** (independent review). On top of this environment, a minimal ticketing system is being developed as a proof of concept.
+It turns the guidebook's principles into concrete, working settings for three tools, each with a distinct role: **Claude Code** (implementation), **GitHub** (source of truth and CI/CD), and **OpenAI Codex** (independent review). On top of this environment, a minimal ticketing system was developed as a proof of concept, from planning through the v1.0.0 release.
 
 - **Guardrails, not just instructions**: in addition to AGENTS.md, permission rules, a sandbox, hooks, rulesets, and required checks enforce what the AI must not do.
 - **Faithful to DS-930**: the guidebook's sample settings and templates are included verbatim, with every change and its rationale documented.
