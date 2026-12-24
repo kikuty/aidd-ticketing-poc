@@ -121,6 +121,21 @@ DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれ�
 | 品質確認 | [品質確認とリリースの判定の記録](docs/quality/release-check.md) |
 | リリース | [リリースノート](docs/release/release-notes-v1.0.0.md)、[変更履歴](CHANGELOG.md)、[AI の利用の要約](docs/release/ai-usage-summary.md) |
 
+<p align="center"><img src="docs/images/results.png" width="100%" alt="開発の実績。AI(Claude Code)が作り、別の AI(Codex)が検証し、人が判断する。マージしたプルリクエスト44件、機能要求27件、自動テスト243件、修正した不具合6件。TypeScript のコードはアプリケーション1,844行、テスト3,655行。ミューテーションスコア97.21%。v1.0.0 のリリース時点の値。"></p>
+
+<details>
+<summary>数値の数え方</summary>
+
+v1.0.0 のリリース作業の完了時点(#60 まで)の値である。
+
+- **機能要求**:[要件定義書](docs/requirements/requirements.md)の REQ-001〜REQ-027。画面数にエラー画面は含まない。
+- **自動テスト**:単体・API 212件、E2E 28件、アクセシビリティの機械チェック3件の合計。
+- **修正した不具合**:完成後の[品質確認](docs/quality/release-check.md)で見つけて修正したもの。実装の途中で直したものは含まない。
+- **コードの行数**:src/ と tests/ の全行(空行・コメントを含む)。
+- **ミューテーションスコア**:コードに機械的に加えた誤りを、テストが検出した割合。対象は主要な処理で、#52 の時点の値である([結果](docs/quality/mutation-testing.md))。
+
+</details>
+
 ## English summary
 
 This repository follows the *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) published by the Digital Agency of Japan.
