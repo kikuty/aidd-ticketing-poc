@@ -2,20 +2,19 @@
 
 [![CI](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/kikuty/aidd-ticketing-poc)](https://github.com/kikuty/aidd-ticketing-poc/commits/main) [![Based on DS-930](https://img.shields.io/badge/based%20on-DS--930-0b3d91)](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](docs/LICENSE.md)
 
-**本リポジトリでは、デジタル庁が公開した「AI駆動開発実践ガイドブック」(DS-930)に沿って、
-Claude Code(実装)・GitHub(CI/CD)・Codex(レビュー)の構成の設定値等を具体化し、 [PoC](docs/planning/planning.md) の開発を実際に行った**
+**本リポジトリでは、デジタル庁が公開した「AI駆動開発実践ガイドブック」(DS-930)に沿って、Claude Code(実装)・GitHub(CI/CD)・Codex(レビュー)の構成の設定値等を具体化し、[PoC](docs/planning/planning.md) の開発を実際に行った。**
 
 ## 1. DS-930 と、このリポジトリの関係
 
 DS-930 は、政府情報システムの開発に AI コーディングエージェントを取り入れるための実践的なガイドブックである。扱う情報の区分、権限とサンドボックス、CI/CD、レビューまでを一貫した考え方で整理し、Claude Code の設定例や AGENTS.md のテンプレートまで示している。AI に開発を任せる際に「何を守るべきか」を、原則から設定例まで一つの文書で示している点に、大きな価値がある。
 
-一方で、どのツールに何を任せるかや具体的な設定は、利用者が具体化する必要がある。
+一方で、どのツールに何を任せ、どのように設定するかは、利用者が具体化する必要がある。
 
 本リポジトリは、その具体化の一例を示す。
 
-- **市中で広く使われている3つの技術の具体例**:Claude Code が実装し、GitHub が CI/CD を担い、Codex が実装とは別の AI としてレビューを行う
-- **AI 利用の安全性を守る8つの仕組み**:指示・スキルで AI の作業の進め方を定め、権限ルール・サンドボックス・フックで禁止操作を制限し、必須チェック・ルールセット・レビューで main に反映する前の変更を確認する
-- **DS-930 に忠実に**:DS-930 の設定例・テンプレートを踏まえつつ、変更点には理由を明記した
+- **市中で広く使われている3つの技術の具体例**:Claude Code が実装し、GitHub が CI/CD を担い、Codex が実装とは別の AI としてレビューを行う。
+- **AI 利用の安全性を守る8つの仕組み**:指示・スキルで AI の作業の進め方を定め、権限ルール・サンドボックス・フックで禁止操作を制限し、必須チェック・ルールセット・レビューで main に反映する前の変更を確認する。
+- **DS-930 に忠実に**:DS-930 の設定例・テンプレートを踏まえつつ、変更点には理由を明記した。
 
 ## 2. 開発環境の全体構成
 
@@ -30,11 +29,11 @@ flowchart TB
         Skill["② 🧩 スキル<br/>変更の自己点検"]
         Perm["③ 🔒 権限ルール<br/>操作を許可・確認・拒否"]
         Box["④ 📦 サンドボックス<br/>読み書きの場所や通信先を制限"]
-        Hook["⑤ 🪝 フック<br/>危険なコマンドを実行前に遮断"]
+        Hook["⑤ 🪝 フック<br/>本番環境への接続を遮断"]
         Ins ~~~ Skill ~~~ Perm ~~~ Box ~~~ Hook
     end
 
-    subgraph GH["GitHub ─ 正本の保存・CI/CD"]
+    subgraph GH["GitHub ─ CI/CD"]
         direction LR
         PR["🔀 プルリクエスト"]
         Chk["⑥ ✅ 必須チェック<br/>lint・型検査・テスト・E2E<br/>依存関係・CodeQL"]
@@ -77,8 +76,7 @@ flowchart TB
 
 ## 3. 具体的な設定例
 
-DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれの設定例を示す。
-設定の背景と、動作確認内容も示し、AI 駆動開発を実際に始める際にそのまま利用できる内容とした。
+DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれの設定例を示す。設定の背景と、動作確認内容も示し、AI 駆動開発を実際に始める際にそのまま利用できる内容とした。
 
 | 文書 | 内容 |
 |---|---|
@@ -93,7 +91,7 @@ DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれ�
 | [AGENTS.md](AGENTS.md) | AI への共通の指示(Claude Code・Codex)とレビュー観点 |
 | [CLAUDE.md](CLAUDE.md) | Claude Code 固有の指示(AGENTS.md を読み込む) |
 | [.claude/settings.json](.claude/settings.json) | Claude Code の権限ルール、サンドボックス、フックの登録 |
-| [.github/workflows/](.github/workflows/) | CI(lint・テスト・E2E)、依存関係レビュー、SBOM の生成 |
+| [.github/workflows/](.github/workflows/) | CI(lint・型検査・テスト・E2E)、CD(コンテナイメージの作成・登録)、依存関係レビュー、SBOM の生成 |
 
 ## 4. 開発した PoC の概要
 
@@ -104,10 +102,10 @@ DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれ�
 | 項目 | 内容 |
 |---|---|
 | 題材 | 架空のチケット発券システム。ログインした利用者が公演・券種・枚数(1〜4枚)を選び、確認画面を経て購入を確定する Web アプリケーション。ログイン・販売・確認・完了・購入履歴の5画面からなり、券種ごとの残席と1利用者あたりの購入上限を管理する |
-| 開発の種別 | 新規開発(既存のシステム・コード・データなし)。DS-930 のうち既存のコードの改修を前提とする記載は、[企画書](docs/planning/planning.md) 2.1 のとおり読み替える。実装計画の承認、テスト駆動開発、不具合の修正の手順は DS-930 のとおり行う |
-| 進め方 | PoC であっても、DS-930 の7工程(企画、要件定義、設計、実装、テスト、品質確認、リリース)を省略せずに進める。各工程の成果物はプルリクエストで提出し、Codex のレビューと人の確認を経て受け入れる |
+| 開発の種別 | 新規開発(既存のシステム・コード・データなし)。DS-930 のうち既存のコードの改修を前提とする記載は、[企画書](docs/planning/planning.md) 2.1 のとおり読み替えた。実装計画の承認、テスト駆動開発、不具合の修正の手順は DS-930 のとおり行った |
+| 進め方 | PoC であっても、DS-930 の7工程(5節)を省略せずに進めた。各工程の成果物はプルリクエストで提出し、Codex のレビューと人の確認を経て受け入れた |
 | 技術スタック | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
-| 主な検証観点 | ブランチ保護による直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限設定による禁止事項の強制、要求から実装・テストまでの追跡 |
+| 主な検証観点 | ルールセットによる直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限ルールによる禁止操作の制限、要求から実装・テストまでの追跡 |
 
 ## 5. 工程と主な成果物
 
@@ -126,13 +124,13 @@ DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれ�
 <details>
 <summary>数値の数え方</summary>
 
-v1.0.0 のリリース作業の完了時点(#60 まで)の値である。
+v1.0.0 のリリース作業の完了時点([プルリクエスト #60](https://github.com/kikuty/aidd-ticketing-poc/pull/60) まで)の値である。
 
 - **機能要求**:[要件定義書](docs/requirements/requirements.md)の REQ-001〜REQ-027。画面数にエラー画面は含まない。
 - **自動テスト**:単体・API 212件、E2E 28件、アクセシビリティの機械チェック3件の合計。
 - **修正した不具合**:完成後の[品質確認](docs/quality/release-check.md)で見つけて修正したもの。実装の途中で直したものは含まない。
 - **コードの行数**:src/ と tests/ の全行(空行・コメントを含む)。
-- **ミューテーションスコア**:コードに機械的に加えた誤りを、テストが検出した割合。対象は主要な処理で、#52 の時点の値である([結果](docs/quality/mutation-testing.md))。
+- **ミューテーションスコア**:コードに機械的に加えた誤りを、テストが検出した割合。対象は主要な処理で、[プルリクエスト #52](https://github.com/kikuty/aidd-ticketing-poc/pull/52) の時点の値である([結果](docs/quality/mutation-testing.md))。
 
 </details>
 
