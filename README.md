@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/kikuty/aidd-ticketing-poc)](https://github.com/kikuty/aidd-ticketing-poc/commits/main) [![Based on DS-930](https://img.shields.io/badge/based%20on-DS--930-0b3d91)](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](docs/LICENSE.md)
 
-**本リポジトリは、デジタル庁「AI駆動開発実践ガイドブック」(DS-930)を「読む」から「動かす」へ進める試みである。**
-Claude Code(実装)・GitHub(正本の保存・CI/CD)・Codex(独立レビュー)の3つの技術で、DS-930 の考え方を設定値まで具体化し、その環境の上で、DS-930 を踏まえた [PoC](docs/planning/planning.md) の開発を実際に進めている。
+**本リポジトリでは、デジタル庁が公開した「AI駆動開発実践ガイドブック」(DS-930)に沿って、
+Claude Code(実装)・GitHub(CI/CD)・Codex(レビュー)の構成の設定値等を具体化し、 [PoC](docs/planning/planning.md) の開発を実際に行った**
 
 ## DS-930 と、このリポジトリ
 
