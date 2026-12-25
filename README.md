@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/kikuty/aidd-ticketing-poc)](https://github.com/kikuty/aidd-ticketing-poc/commits/main) [![Based on DS-930](https://img.shields.io/badge/based%20on-DS--930-0b3d91)](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](docs/LICENSE.md)
 
-**デジタル庁「AI駆動開発実践ガイドブック」(DS-930)に沿って AI 駆動開発を行うための、具体的な設定例を公開するリポジトリである。設定例を用いて、[PoC](docs/planning/planning.md) の開発を企画からリリースまで実際に行った。**
+**デジタル庁「AI駆動開発実践ガイドブック」(DS-930)に沿って AI 駆動開発を行うための、具体的な設定例を公開するリポジトリである。架空のチケット発券システムを企画からリリースまで開発した [PoC](docs/planning/planning.md) の[結果](docs/poc-result.md)も、うまくいかなかった点を含めて公開している。**
 
 - 📘 **[Claude Code の設定例](docs/settings/claude-code-settings.md)**(実装):権限ルール、サンドボックス、フック、AGENTS.md
 - 📘 **[GitHub の設定例](docs/settings/github-settings.md)**(CI/CD):ルールセット、必須チェック、Actions、CodeQL
@@ -99,7 +99,7 @@ DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれ�
 
 ## 4. 開発した PoC の概要
 
-本 PoC の目的は、システムの開発そのものではなく、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を実際に適用し、機能するかを確かめることにある。詳細は[企画書](docs/planning/planning.md)に示す。
+本 PoC の目的は、システムの開発そのものではなく、DS-930 に沿った AI 駆動開発のプロセスと CI/CD を実際に適用し、機能するかを確かめることにある。計画は[企画書](docs/planning/planning.md)に、結果は[PoC の結果](docs/poc-result.md)に示す。
 
 <p align="center"><img src="docs/images/screens.png" width="100%" alt="主な画面と遷移。ログイン画面から販売画面、確認画面、完了画面へ進む。確認画面と完了画面からは販売画面へ戻れる。販売画面と購入履歴画面は相互に移動できる。"></p>
 
@@ -110,6 +110,7 @@ DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれ�
 | 進め方 | PoC であっても、DS-930 の7工程(5節)を省略せずに進めた。各工程の成果物はプルリクエストで提出し、Codex のレビューと人の確認を経て受け入れた |
 | 技術スタック | TypeScript、Hono、SQLite、Drizzle ORM、Vitest、Playwright、GitHub Actions、CodeQL、Docker(GitHub Container Registry) |
 | 主な検証観点 | ルールセットによる直接 push の禁止、必須チェックによるマージ条件、実装と異なるベンダーの AI によるレビュー、権限ルールによる禁止操作の制限、要求から実装・テストまでの追跡 |
+| 結果 | 検証観点11件のうち、7件は確認でき、4件は一部の確認にとどまった([PoC の結果](docs/poc-result.md)) |
 
 ## 5. 工程と主な成果物
 
@@ -141,7 +142,7 @@ v1.0.0 のリリース作業の完了時点([プルリクエスト #60](https://
 ## English summary
 
 This repository publishes concrete example settings for AI-driven development that follows the *Guidebook for Practical Implementation of AI Driven Development* (DS-930, available in Japanese only) by the Digital Agency of Japan.
-The examples cover **Claude Code** (implementation), **GitHub** (CI/CD), and **OpenAI Codex** (review). A small ticketing system was developed with these settings as a proof of concept, from planning through the v1.0.0 release.
+The examples cover **Claude Code** (implementation), **GitHub** (CI/CD), and **OpenAI Codex** (review). As a proof of concept, a small ticketing system was developed from planning through the v1.0.0 release. The [results](docs/poc-result.md), including what did not go well, are published in Japanese.
 
 - **A concrete example with three widely used technologies**: Claude Code implements, GitHub runs CI/CD, and Codex reviews as a separate AI.
 - **Eight mechanisms for using AI safely**: instructions and skills define how the AI works; permission rules, a sandbox, and hooks restrict prohibited operations; required checks, a ruleset, and reviews verify changes before they reach main.
