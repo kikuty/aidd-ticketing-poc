@@ -1,6 +1,6 @@
 # aidd-ticketing-poc
 
-[![CI](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/kikuty/aidd-ticketing-poc)](https://github.com/kikuty/aidd-ticketing-poc/commits/main) [![Based on DS-930](https://img.shields.io/badge/based%20on-DS--930-0b3d91)](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](docs/LICENSE.md)
+[![CI](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kikuty/aidd-ticketing-poc/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/kikuty/aidd-ticketing-poc)](https://github.com/kikuty/aidd-ticketing-poc/commits/main) [![Based on DS-930](https://img.shields.io/badge/based%20on-DS--930-0b3d91)](https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 
 **デジタル庁「AI駆動開発実践ガイドブック」(DS-930)に沿って AI 駆動開発を行うための、具体的な設定例を公開するリポジトリである。架空のチケット発券システムを企画からリリースまで開発した [PoC](docs/planning/planning.md) の[結果](docs/poc-result.md)も、うまくいかなかった点を含めて公開している。**
 
@@ -153,9 +153,12 @@ The example settings are documented in Japanese: [Claude Code example settings](
 ## ライセンス
 
 - 設定ファイル、ワークフロー、コード:[MIT License](LICENSE)
-- docs/ 配下の文書:[CC BY 4.0](docs/LICENSE.md)
 - 脆弱性の報告:[セキュリティポリシー](SECURITY.md)
 
 ## 出典
 
 本リポジトリは、DS-930 を参考に個人が作成した検証用のリポジトリである。文書の一部は、「AI駆動開発実践ガイドブック(DS-930)」(デジタル庁)(https://www.digital.go.jp/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79) を加工して作成した(公共データ利用規約(第1.0版)に基づく)。
+
+## 著作権
+
+README.md と docs/ 配下の文章・画像は、MIT License の対象外とし、権利は作成者が留保する(All rights reserved)。著作権法で認められる引用等を除き、無断での複製・改変・再配布を認めない。
