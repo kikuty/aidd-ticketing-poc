@@ -7,10 +7,17 @@
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./secrets/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.kube/config)",
+      "Read(~/.gnupg/**)",
       "Bash(curl *)",
       "Bash(wget *)",
-      "Bash(git push --force *)",
+      "Bash(git push *--force*)",
       "Bash(git push -f *)",
+      "Bash(git push * -f*)",
       "Bash(terraform apply *)",
       "Bash(kubectl * --context=*prod*)"
      ],
@@ -45,7 +52,11 @@
       {
        "matcher": "Bash",
        "hooks": [
-        { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-prod-connection.sh" }
+        {
+         "type": "command",
+         "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/block-prod-connection.sh",
+         "onFailure": "block"
+        }
        ]
       }
      ]
