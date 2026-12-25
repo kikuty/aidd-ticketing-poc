@@ -71,11 +71,11 @@ flowchart TB
 |---|---|---|
 | ① 指示 | AGENTS.md・CLAUDE.md で、規約、コマンド、禁止事項、作業を止める条件を AI に伝える。ただし強制力はない | [Claude Code の設定](docs/settings/claude-code-settings.md) 4章 |
 | ② スキル | Claude Code に標準で備わる /code-review・/security-review で、変更を自己点検する。CLAUDE.md の指示に基づき、プルリクエストの作成前に Claude Code が自ら呼び出す | [Claude Code の設定](docs/settings/claude-code-settings.md) 4章 |
-| ③ 権限ルール | AI が行う操作を、許可・都度確認・拒否に分ける(例:認証情報の読取りと force push は拒否、git push は都度確認) | [Claude Code の設定](docs/settings/claude-code-settings.md) 2〜3章 |
-| ④ サンドボックス | コマンドが読み書きできる場所や通信先等を、OS の機能で制限する | [Claude Code の設定](docs/settings/claude-code-settings.md) 2〜3章 |
-| ⑤ フック | コマンドの実行直前に自動で動くスクリプト。本番環境への接続を含むコマンドを検出して止める | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.3 |
-| ⑥ 必須チェック | プルリクエストごとに lint、型検査、テスト、E2E、依存関係の検査、CodeQL を自動で実行し、合格をマージの条件にする | [GitHub の設定](docs/settings/github-settings.md) 2〜3章 |
-| ⑦ ルールセット | main への直接 push と force push を禁止し、必須チェックの合格とレビューコメントの解決を経た変更だけをマージできるようにする | [GitHub の設定](docs/settings/github-settings.md) 2〜3章 |
+| ③ 権限ルール | AI が行う操作を、許可・都度確認・拒否に分ける(例:認証情報の読取りと force push は拒否、git push は都度確認) | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.1 |
+| ④ サンドボックス | コマンドが読み書きできる場所や通信先等を、OS の機能で制限する | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.3 |
+| ⑤ フック | コマンドの実行直前に自動で動くスクリプト。本番環境への接続を含むコマンドを検出して止める | [Claude Code の設定](docs/settings/claude-code-settings.md) 3.4 |
+| ⑥ 必須チェック | プルリクエストごとに lint、型検査、テスト、E2E、依存関係の検査、CodeQL を自動で実行し、合格をマージの条件にする | [GitHub の設定](docs/settings/github-settings.md) 2.6 |
+| ⑦ ルールセット | main への直接 push と force push を禁止し、必須チェックの合格とレビューコメントの解決を経た変更だけをマージできるようにする | [GitHub の設定](docs/settings/github-settings.md) 2.2 |
 | ⑧ レビュー | 実装とは別の AI(Codex)が、AGENTS.md の Code Review Rules に基づいてプルリクエストをレビューする | [Codex の設定](docs/settings/codex-settings.md) 2〜3章 |
 
 ## 3. 具体的な設定例
@@ -84,9 +84,9 @@ DS-930 の考え方を踏まえ、Claude Code・GitHub・Codex のそれぞれ�
 
 | 文書 | 内容 |
 |---|---|
-| [Claude Code の設定](docs/settings/claude-code-settings.md) | 組織の管理設定、プロジェクト設定(.claude/settings.json)、フック、AGENTS.md・CLAUDE.md、利用ログ |
-| [GitHub の設定](docs/settings/github-settings.md) | DS-930 の要求と設定の対応、ルールセット・セキュリティ機能・Actions・CodeQL の設定手順 |
-| [Codex の設定](docs/settings/codex-settings.md) | DS-930 の要求と設定の対応、レビュー観点(AGENTS.md の Code Review Rules)、コードレビューの設定手順 |
+| [Claude Code の設定](docs/settings/claude-code-settings.md) | 導入手順、動作確認、設定値と理由(権限ルール・サンドボックス・フック)、AGENTS.md・CLAUDE.md、組織で強制する場合の設定、つまずきやすい点 |
+| [GitHub の設定](docs/settings/github-settings.md) | ルールセット・セキュリティ機能・Actions・CodeQL の設定手順、動作確認、つまずきやすい点、非公開リポジトリで使う場合 |
+| [Codex の設定](docs/settings/codex-settings.md) | コードレビューの設定手順、レビュー観点(AGENTS.md の Code Review Rules)、つまずきやすい点 |
 
 ### 主な設定ファイル
 
